@@ -295,7 +295,7 @@ export const LearningStudioPage: React.FC = () => {
                 <p className="text-xs font-display font-extrabold text-[#5B21B6]">
                   {DOMAIN_LABELS[unit.domain]} · {GRADE_LABELS[unit.grade ?? 1]} · ±{unit.estimatedMinutes} mnt
                 </p>
-                <h1 className="font-display font-extrabold text-2xl sm:text-[28px] text-ink leading-tight mt-0.5">
+                <h1 className="font-display font-extrabold text-[26px] sm:text-[32px] text-ink leading-tight mt-0.5">
                   {title}
                 </h1>
               </div>
@@ -303,7 +303,7 @@ export const LearningStudioPage: React.FC = () => {
 
             <div className="rounded-2xl bg-white border border-[#C4B5FD] p-4 sm:p-5 space-y-2.5 shadow-[0_6px_20px_rgba(15,27,61,0.05)]">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-sm font-display font-extrabold text-ink">{unit.example.title}</h2>
+                <h2 className="text-[15px] sm:text-base font-display font-extrabold text-ink">{unit.example.title}</h2>
                 {soundEnabled && (
                   <AudioButton
                     text={unit.demonstration.audioText}
@@ -314,7 +314,7 @@ export const LearningStudioPage: React.FC = () => {
                   />
                 )}
               </div>
-              <ul className="space-y-1 text-sm sm:text-[15px] text-ink list-disc pl-5 font-medium">
+              <ul className="space-y-1.5 text-[16px] sm:text-[17px] text-ink list-disc pl-5 font-semibold leading-relaxed">
                 {unit.example.items.map((item, i) => (
                   <li key={i}>{item}</li>
                 ))}
@@ -322,8 +322,8 @@ export const LearningStudioPage: React.FC = () => {
             </div>
 
             <div className="space-y-2">
-              <p className="text-sm font-display font-extrabold text-ink">{unit.demonstration.prompt}</p>
-              <ol className="space-y-1.5 text-sm text-ink-muted list-decimal pl-5">
+              <p className="text-[15px] sm:text-base font-display font-extrabold text-ink">{unit.demonstration.prompt}</p>
+              <ol className="space-y-1.5 text-[15px] sm:text-base text-ink-muted list-decimal pl-5 leading-relaxed">
                 {unit.demonstration.steps.map((s, i) => (
                   <li key={i}>{s}</li>
                 ))}
@@ -373,12 +373,12 @@ export const LearningStudioPage: React.FC = () => {
         {phase === 'practice' && currentQ && (
           <div className="flex-1 flex flex-col sm:justify-center py-2 space-y-3.5">
             <div className="space-y-4">
-              <div className="space-y-1">
-                <h1 className="font-display font-black text-xl sm:text-2xl text-ink leading-snug">
+              <div className="space-y-1.5">
+                <h1 className="font-display font-black text-[23px] sm:text-[28px] text-ink leading-[1.28]">
                   {ageMode === 'teen' && currentQ.promptTeen ? currentQ.promptTeen : currentQ.prompt}
                 </h1>
                 {currentQ.type !== 'trace_letter' && (
-                  <p className="text-xs sm:text-[13px] text-ink-muted">{currentQ.instruction}</p>
+                  <p className="text-[14px] sm:text-[15px] font-medium text-ink-muted leading-snug">{currentQ.instruction}</p>
                 )}
               </div>
 

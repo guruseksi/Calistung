@@ -437,7 +437,7 @@ export const MatchPairBoard: React.FC<MatchPairBoardProps> = ({
           )}
           {text && (
             <span
-              className={`text-xs sm:text-[15px] font-bold leading-snug break-words min-w-0 ${
+              className={`text-[14px] sm:text-[16px] font-extrabold leading-snug break-words min-w-0 ${
                 isLeft ? 'text-center sm:text-left' : 'text-center sm:text-right'
               }`}
             >
@@ -550,7 +550,7 @@ export const MatchPairBoard: React.FC<MatchPairBoardProps> = ({
         </svg>
 
         <div
-          className="grid grid-cols-2 gap-x-12 sm:gap-x-20 md:gap-x-24 gap-y-3 sm:gap-y-3.5 items-stretch relative z-10"
+          className="grid grid-cols-2 gap-x-8 sm:gap-x-16 md:gap-x-24 gap-y-3 sm:gap-y-3.5 items-stretch relative z-10"
           role="group"
           aria-label="Papan mencocokkan kiri dan kanan"
         >

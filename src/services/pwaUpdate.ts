@@ -6,8 +6,8 @@
 
 const RELOAD_STORAGE_KEY = 'calistung_sw_reload_at';
 const RELOAD_COOLDOWN_MS = 15_000;
-const UPDATE_CHECK_MIN_INTERVAL_MS = 5 * 60_000;
-const UPDATE_POLL_INTERVAL_MS = 60 * 60_000;
+const UPDATE_CHECK_MIN_INTERVAL_MS = 60_000;
+const UPDATE_POLL_INTERVAL_MS = 15 * 60_000;
 
 export type UpdateReloadDecision = 'ignore' | 'defer' | 'reload';
 
@@ -109,27 +109,29 @@ export function initPwaAutoUpdate(): void {
 
   void import('virtual:pwa-register')
     .then(({ registerSW }) => {
-      let lastCheckMs = Date.now();
       registerSW({
         immediate: true,
         onRegisteredSW(_swUrl, registration) {
           if (!registration) return;
-          const checkNow = () => {
+          let lastCheckMs = 0;
+          const checkNow = (force = false) => {
             if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
             const now = Date.now();
-            if (now - lastCheckMs < UPDATE_CHECK_MIN_INTERVAL_MS) return;
+            if (!force && now - lastCheckMs < UPDATE_CHECK_MIN_INTERVAL_MS) return;
             lastCheckMs = now;
             void registration.update().catch(() => {});
           };
 
+          // Always check immediately on fresh boot
+          checkNow(true);
+
           document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible') checkNow();
           });
-          window.addEventListener('online', () => {
-            lastCheckMs = 0;
-            checkNow();
-          });
-          window.setInterval(checkNow, UPDATE_POLL_INTERVAL_MS);
+          window.addEventListener('focus', () => checkNow());
+          window.addEventListener('pageshow', () => checkNow());
+          window.addEventListener('online', () => checkNow(true));
+          window.setInterval(() => checkNow(), UPDATE_POLL_INTERVAL_MS);
         },
         onRegisterError() {
           // Silently fall back to online browsing if SW registration is unavailable

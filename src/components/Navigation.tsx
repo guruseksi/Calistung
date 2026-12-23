@@ -4,6 +4,7 @@ import type { LearnerRoute } from '../models/types';
 import { useApp } from '../app/AppContext';
 import { LearnerAvatar } from './Avatars';
 import { BrandMark } from './BrandMark';
+import { InstallPWAButton } from './CommonUI';
 import { MagneticButton } from './MotionPrimitives';
 import { playUiSound, setAmbientPreferences } from '../services/audio';
 
@@ -94,6 +95,8 @@ export const AppHeader: React.FC<{
             </button>
           )}
 
+          <InstallPWAButton variant="icon" />
+
           <MagneticButton
             type="button"
             strength={5}
@@ -101,10 +104,11 @@ export const AppHeader: React.FC<{
               playUiSound('tap');
               onOpenParent();
             }}
-            className="rt-btn-secondary inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 min-h-[40px] text-xs font-bold text-[#0F1B3D] whitespace-nowrap shrink-0"
+            aria-label="Area Pendamping"
+            title="Area Pendamping"
+            className="inline-flex items-center justify-center w-[40px] h-[40px] min-w-[40px] min-h-[40px] p-0 rounded-xl bg-white border border-[#CBBCF9] text-[#6D28D9] hover:bg-[#EFEAFF] hover:border-[#7C3AED] shadow-[0_2px_8px_rgba(15,27,61,0.06)] transition-colors cursor-pointer shrink-0"
           >
-            <ShieldCheck className="w-4 h-4 text-[#6D28D9] shrink-0" aria-hidden="true" />
-            <span>Pendamping</span>
+            <ShieldCheck className="w-[18px] h-[18px] shrink-0" strokeWidth={2.2} aria-hidden="true" />
           </MagneticButton>
         </div>
       </div>

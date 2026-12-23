@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   AlertCircle,
   CheckCircle2,
@@ -188,7 +189,10 @@ export const OfflineIndicator: React.FC = () => {
   );
 };
 
-export const InstallPWAButton: React.FC<{ variant?: 'compact' | 'card' }> = ({ variant = 'compact' }) => {
+export const InstallPWAButton: React.FC<{
+  variant?: 'compact' | 'card' | 'icon';
+  className?: string;
+}> = ({ variant = 'compact', className = '' }) => {
   const { isInstallable, isInstalled, isIOS, isAndroid, install } = usePWAInstall();
   const [showGuide, setShowGuide] = useState(false);
 
@@ -202,6 +206,91 @@ export const InstallPWAButton: React.FC<{ variant?: 'compact' | 'card' }> = ({ v
       );
     }
     return null;
+  }
+
+  const guideModal = showGuide
+    ? createPortal(
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F1B3D]/55 backdrop-blur-[2px] p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="install-guide-title"
+        >
+      <div className="rt-card w-full max-w-md p-6 rt-fade-in">
+        <div className="flex items-start justify-between gap-4">
+          <h3 id="install-guide-title" className="text-lg font-bold text-ink">
+            {isIOS
+              ? 'Pasang di iPhone atau iPad'
+              : isAndroid
+                ? 'Pasang di Android'
+                : 'Pasang Aplikasi Calistung'}
+          </h3>
+          <button
+            type="button"
+            onClick={() => setShowGuide(false)}
+            aria-label="Tutup panduan instalasi"
+            className="min-w-[42px] min-h-[42px] inline-flex items-center justify-center rounded-xl hover:bg-surface-subtle cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+        {isIOS ? (
+          <ol className="mt-3 space-y-2.5 text-sm text-ink-muted list-decimal pl-5 leading-relaxed">
+            <li>Buka Calistung menggunakan browser <strong>Safari</strong>.</li>
+            <li>Ketuk tombol <strong className="inline-flex items-center gap-1"><Share className="w-3.5 h-3.5 inline" /> Bagikan (Share)</strong> di bilah browser.</li>
+            <li>Gulir lalu pilih <strong>Tambahkan ke Layar Utama (Add to Home Screen)</strong>.</li>
+            <li>Ketuk <strong>Tambah</strong>. Aplikasi akan selalu ikut update otomatis saat dibuka online.</li>
+          </ol>
+        ) : isAndroid ? (
+          <ol className="mt-3 space-y-2.5 text-sm text-ink-muted list-decimal pl-5 leading-relaxed">
+            <li>Buka Calistung di browser <strong>Chrome</strong> atau <strong>Edge</strong>.</li>
+            <li>Ketuk menu titik tiga di pojok kanan atas browser.</li>
+            <li>Pilih <strong>Instal aplikasi</strong> atau <strong>Tambahkan ke layar utama</strong>.</li>
+            <li>Setiap pembaruan dari Git &amp; Cloudflare akan diterapkan otomatis.</li>
+          </ol>
+        ) : (
+          <ol className="mt-3 space-y-2.5 text-sm text-ink-muted list-decimal pl-5 leading-relaxed">
+            <li>Buka Calistung menggunakan <strong>Chrome</strong> atau <strong>Edge</strong> melalui alamat HTTPS.</li>
+            <li>Klik ikon <strong>Pasang / Instal Aplikasi</strong> di sisi kanan bilah alamat browser.</li>
+            <li>Setelah terpasang, aplikasi berjalan offline dan otomatis diperbarui saat ada rilis baru.</li>
+          </ol>
+        )}
+        <button
+          type="button"
+          onClick={() => setShowGuide(false)}
+          className="rt-btn-primary mt-5 w-full min-h-[46px] text-sm"
+        >
+          Mengerti
+        </button>
+      </div>
+    </div>,
+        document.body,
+      )
+    : null;
+
+  if (variant === 'icon') {
+    const handleIconClick = () => {
+      if (isInstallable) {
+        void install();
+      } else {
+        setShowGuide(true);
+      }
+    };
+    return (
+      <>
+        <button
+          type="button"
+          data-testid="install-pwa-icon-btn"
+          onClick={handleIconClick}
+          aria-label="Unduh dan pasang aplikasi Calistung"
+          title="Unduh aplikasi"
+          className={`inline-flex items-center justify-center w-[40px] h-[40px] min-w-[40px] min-h-[40px] rounded-xl bg-white/95 border border-[#C4B5FD] text-[#5B21B6] hover:bg-[#EFEAFF] hover:border-[#7C3AED] shadow-[0_2px_8px_rgba(15,27,61,0.06)] transition-colors cursor-pointer shrink-0 ${className}`}
+        >
+          <Download className="w-[18px] h-[18px]" strokeWidth={2.25} aria-hidden="true" />
+        </button>
+        {guideModal}
+      </>
+    );
   }
 
   if (isInstallable) {
@@ -236,47 +325,7 @@ export const InstallPWAButton: React.FC<{ variant?: 'compact' | 'card' }> = ({ v
           <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>{isIOS ? 'Cara Pasang (iOS)' : 'Cara Pasang (Android)'}</span>
         </button>
-
-        {showGuide && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-labelledby="install-guide-title">
-            <div className="rt-card w-full max-w-md p-6">
-              <div className="flex items-start justify-between gap-4">
-                <h3 id="install-guide-title" className="text-lg font-bold">
-                  {isIOS ? 'Pasang di iPhone atau iPad' : 'Pasang di Android'}
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => setShowGuide(false)}
-                  aria-label="Tutup panduan instalasi"
-                  className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg hover:bg-surface-subtle"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-              {isIOS ? (
-                <ol className="mt-3 space-y-2.5 text-sm text-ink-muted list-decimal pl-5">
-                  <li>Buka Calistung menggunakan browser <strong>Safari</strong>.</li>
-                  <li>Ketuk tombol <strong className="inline-flex items-center gap-1"><Share className="w-3.5 h-3.5 inline" /> Bagikan (Share)</strong> di bilah bawah atau atas.</li>
-                  <li>Gulir lalu pilih <strong>Tambahkan ke Layar Utama (Add to Home Screen)</strong>.</li>
-                  <li>Ketuk <strong>Tambah</strong>. Aplikasi siap dibuka seperti aplikasi mandiri.</li>
-                </ol>
-              ) : (
-                <ol className="mt-3 space-y-2.5 text-sm text-ink-muted list-decimal pl-5">
-                  <li>Buka Calistung di browser <strong>Chrome</strong> atau <strong>Edge</strong>.</li>
-                  <li>Ketuk menu titik tiga di pojok kanan atas browser.</li>
-                  <li>Pilih <strong>Instal aplikasi</strong> atau <strong>Tambahkan ke layar utama</strong>.</li>
-                </ol>
-              )}
-              <button
-                type="button"
-                onClick={() => setShowGuide(false)}
-                className="rt-btn-primary mt-5 w-full min-h-[46px] text-sm"
-              >
-                Mengerti
-              </button>
-            </div>
-          </div>
-        )}
+        {guideModal}
       </>
     );
   }

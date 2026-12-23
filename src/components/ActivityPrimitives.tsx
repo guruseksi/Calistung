@@ -36,8 +36,8 @@ export const AnswerOption: React.FC<{
       disabled={disabled}
       aria-pressed={selected}
       className={`rt-option-tile w-full text-left flex items-center gap-3.5 cursor-pointer ${
-        large ? 'min-h-[60px] px-5 py-4 text-base sm:text-lg' : 'min-h-[54px] px-4 py-3.5 text-[15px] sm:text-base'
-      } font-semibold ${toneClass} disabled:cursor-default`}
+        large ? 'min-h-[64px] px-5 py-4 text-[18px] sm:text-[20px]' : 'min-h-[58px] px-4 py-3.5 text-[17px] sm:text-[18px]'
+      } font-bold ${toneClass} disabled:cursor-default`}
     >
       {visual && (
         <span className="shrink-0">
@@ -101,10 +101,10 @@ export const FeedbackPanel: React.FC<{
       <span className={`w-9 h-9 rounded-full inline-flex items-center justify-center shrink-0 ${iconBg}`}>
         <Icon className="w-5 h-5" aria-hidden="true" />
       </span>
-      <div className="space-y-0.5 text-sm min-w-0">
-        <p className="font-display font-extrabold text-base text-ink">{title}</p>
-        <p className="text-ink leading-snug">{message}</p>
-        {detail && <p className="text-ink-muted text-xs sm:text-sm pt-0.5">{detail}</p>}
+      <div className="space-y-1 min-w-0">
+        <p className="font-display font-extrabold text-[17px] sm:text-lg text-ink leading-tight">{title}</p>
+        <p className="text-[15px] sm:text-base text-ink leading-snug">{message}</p>
+        {detail && <p className="text-ink-muted text-[14px] sm:text-[15px] pt-0.5 leading-snug">{detail}</p>}
       </div>
     </div>
   );

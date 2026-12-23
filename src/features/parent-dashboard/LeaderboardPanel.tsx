@@ -77,7 +77,7 @@ export const LeaderboardPanel: React.FC<LeaderboardPanelProps> = ({
       </div>
 
       {/* Filter Tabs */}
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter bidang peringkat">
+      <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2" role="tablist" aria-label="Filter bidang peringkat">
         {FILTERS.map((f) => {
           const active = filter === f.id;
           return (
@@ -87,7 +87,7 @@ export const LeaderboardPanel: React.FC<LeaderboardPanelProps> = ({
               role="tab"
               aria-selected={active}
               onClick={() => setFilter(f.id)}
-              className={`px-3.5 py-2 min-h-[40px] rounded-xl border text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
+              className={`px-3 sm:px-3.5 py-2 min-h-[40px] rounded-xl border text-xs sm:text-sm font-bold transition-colors cursor-pointer whitespace-nowrap ${
                 active
                   ? 'bg-[#0F1B3D] text-white border-[#0F1B3D]'
                   : 'bg-surface text-ink-muted border-border hover:text-ink'

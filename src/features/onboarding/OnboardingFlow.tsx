@@ -10,6 +10,8 @@ import { useApp } from '../../app/AppContext';
 import { LearnerAvatar } from '../../components/Avatars';
 import { BrandMark } from '../../components/BrandMark';
 import { CalistungScene3D } from '../../components/CalistungScene3D';
+import { InstallPWAButton } from '../../components/CommonUI';
+import { DeveloperCredit } from '../../components/DeveloperCredit';
 import { MagneticButton } from '../../components/MotionPrimitives';
 import { playUiSound } from '../../services/audio';
 
@@ -74,15 +76,20 @@ export const OnboardingFlow: React.FC = () => {
             <BrandMark size={36} />
           </div>
 
-          <MagneticButton
-            type="button"
-            strength={5}
-            onClick={openParentGate}
-            className="rt-btn-secondary inline-flex items-center gap-1.5 px-3 sm:px-3.5 min-h-[40px] text-xs font-bold bg-white/95"
-          >
-            <ShieldCheck className="w-4 h-4 text-[#6D28D9]" aria-hidden="true" />
-            <span>Pendamping</span>
-          </MagneticButton>
+          <div className="flex items-center gap-2 shrink-0">
+            <InstallPWAButton variant="icon" />
+
+            <MagneticButton
+              type="button"
+              strength={5}
+              onClick={openParentGate}
+              aria-label="Area Pendamping"
+              title="Area Pendamping"
+              className="inline-flex items-center justify-center w-[40px] h-[40px] min-w-[40px] min-h-[40px] p-0 rounded-xl bg-white/95 border border-[#CBBCF9] text-[#6D28D9] hover:bg-[#EFEAFF] hover:border-[#7C3AED] shadow-[0_2px_8px_rgba(15,27,61,0.06)] transition-colors cursor-pointer shrink-0"
+            >
+              <ShieldCheck className="w-[18px] h-[18px]" strokeWidth={2.2} aria-hidden="true" />
+            </MagneticButton>
+          </div>
         </div>
       </header>
 
@@ -259,6 +266,7 @@ export const OnboardingFlow: React.FC = () => {
             </form>
           </div>
         </div>
+        <DeveloperCredit variant="footer" className="mt-auto pb-safe pb-3" />
       </main>
     </div>
   );

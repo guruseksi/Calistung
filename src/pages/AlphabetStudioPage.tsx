@@ -851,24 +851,24 @@ export const AlphabetStudioPage: React.FC = () => {
                         }}
                         className="rounded-xl bg-white hover:bg-[#FAF8FF] border border-[#E4DCFF] hover:border-[#A78BFA] px-3.5 py-2.5 flex items-center justify-between gap-2 text-left transition-colors cursor-pointer"
                       >
-                        <span className="font-display font-extrabold text-[15px] text-[#0F1B3D] capitalize">
+                        <span className="font-display font-extrabold text-[17px] sm:text-lg text-[#0F1B3D] capitalize">
                           <span className="text-[#6D28D9]">{word[0]}</span>
                           {word.slice(1)}
                         </span>
-                        <Volume2 className="w-3.5 h-3.5 text-[#7C3AED] shrink-0" aria-hidden="true" />
+                        <Volume2 className="w-4 h-4 text-[#7C3AED] shrink-0" aria-hidden="true" />
                       </button>
                     ))}
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-[#F0EBFF] space-y-2.5 text-sm">
+                <div className="pt-3 border-t border-[#F0EBFF] space-y-2.5 text-[15px] sm:text-base">
                   <div>
                     <p className="text-xs font-display font-extrabold text-[#5B21B6]">Cara membunyikan</p>
                     <p className="text-[#1E293B] leading-snug mt-0.5">{activeLetter.readingTip}</p>
                   </div>
                   <div>
                     <p className="text-xs font-display font-extrabold text-[#5B21B6]">Bentuk huruf kecil</p>
-                    <p className="text-[#4B5575] text-xs sm:text-sm mt-0.5">{activeLetter.heightLabel}</p>
+                    <p className="text-[#4B5575] text-[14px] sm:text-[15px] mt-0.5">{activeLetter.heightLabel}</p>
                   </div>
                 </div>
               </div>
@@ -1228,7 +1228,7 @@ export const AlphabetStudioPage: React.FC = () => {
                   <p className="text-xs font-mono font-semibold text-[#5B21B6] tabular-nums">
                     Kuis Tahap {activeStage.order} · Soal {quizIdx + 1}/{quizItems.length}
                   </p>
-                  <h2 className="font-display font-extrabold text-lg sm:text-xl text-[#0F1B3D] leading-snug mt-0.5">
+                  <h2 className="font-display font-extrabold text-[21px] sm:text-2xl text-[#0F1B3D] leading-snug mt-0.5">
                     {currentQuiz.prompt}
                   </h2>
                 </div>
@@ -1248,16 +1248,16 @@ export const AlphabetStudioPage: React.FC = () => {
                 <div className="rounded-2xl bg-white border border-[#E4DCFF] p-4 flex items-center gap-4">
                   <LetterWordVisual item={getAlphabetLetter(currentQuiz.targetUpper)} size={60} />
                   <div>
-                    <p className="font-display font-black text-2xl text-[#0F1B3D]">
+                    <p className="font-display font-black text-[28px] sm:text-3xl text-[#0F1B3D]">
                       _{currentQuiz.word.slice(1)}
                     </p>
-                    <p className="text-xs font-semibold text-[#4B5575]">{currentQuiz.word}</p>
+                    <p className="text-sm font-semibold text-[#4B5575]">{currentQuiz.word}</p>
                   </div>
                 </div>
               )}
 
               {currentQuiz.kind === 'shape_pick' && (
-                <p className="rounded-2xl bg-[#EFEAFF] border border-[#C4B5FD] px-4 py-3 text-sm font-semibold text-[#0F1B3D]">
+                <p className="rounded-2xl bg-[#EFEAFF] border border-[#C4B5FD] px-4 py-3 text-[16px] sm:text-lg font-semibold text-[#0F1B3D] leading-snug">
                   {currentQuiz.clue}
                 </p>
               )}

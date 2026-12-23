@@ -20,6 +20,7 @@ import { CalistungScene3D } from '../components/CalistungScene3D';
 import { LearningCard } from '../components/Cards';
 import { CategoryRoadmap } from '../components/CategoryRoadmap';
 import { AudioButton, InstallPWAButton, ProgressIndicator } from '../components/CommonUI';
+import { DeveloperCredit } from '../components/DeveloperCredit';
 import { LeaderboardSheet } from '../components/LeaderboardSheet';
 import { MagneticButton, TiltCard3D } from '../components/MotionPrimitives';
 import { DomainMedallion } from '../components/RoadmapVectors';
@@ -72,7 +73,7 @@ export const LearnerHomePage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-[960px] mx-auto w-full flex-1 flex flex-col gap-3.5 sm:gap-7 pb-28 rt-fade-in">
+    <div className="max-w-[960px] mx-auto w-full flex-1 flex flex-col gap-3.5 sm:gap-7 pb-32 rt-fade-in">
       {/* Hero greeting + interactive Three.js 3D showcase */}
       <section className="grid grid-cols-1 lg:grid-cols-12 items-center gap-2.5 lg:gap-8">
         <div className="lg:col-span-6 space-y-3">
@@ -98,10 +99,14 @@ export const LearnerHomePage: React.FC = () => {
               strength={6}
               shimmer
               onClick={() => handleOpenDomain(primaryDomain)}
-              className="rt-btn-primary px-6 h-[48px] sm:h-[50px] text-sm sm:text-[15px] inline-flex items-center justify-center gap-2 flex-1 sm:flex-none"
+              className="rt-btn-primary px-4 sm:px-6 h-[48px] sm:h-[50px] text-sm sm:text-[15px] inline-flex items-center justify-center gap-2 flex-1 sm:flex-none whitespace-nowrap"
             >
               <span>
-                Buka {DOMAIN_LABELS[primaryDomain]} · Level {primarySummary.nextLevel}
+                <span className="hidden sm:inline">Buka </span>
+                {DOMAIN_LABELS[primaryDomain]} ·{' '}
+                <span className="sm:hidden">Lv </span>
+                <span className="hidden sm:inline">Level </span>
+                {primarySummary.nextLevel}
               </span>
               <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
             </MagneticButton>
@@ -226,6 +231,8 @@ export const LearnerHomePage: React.FC = () => {
           <p className="text-xs font-semibold text-[#4B5575]">Menit Belajar</p>
         </div>
       </div>
+
+      <DeveloperCredit variant="footer" className="pt-2" />
 
       <LeaderboardSheet open={leaderboardOpen} onClose={() => setLeaderboardOpen(false)} />
     </div>
@@ -586,6 +593,8 @@ export const LearnerSettingsPage: React.FC = () => {
           </button>
         </div>
       </LearningCard>
+
+      <DeveloperCredit variant="card" />
     </div>
   );
 };

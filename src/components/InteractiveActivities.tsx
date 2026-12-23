@@ -67,14 +67,14 @@ const ChoiceBasedActivity: React.FC<ActivityProps> = ({
   return (
     <div className="space-y-5">
       {passage && (
-        <div className="rt-subtle-panel p-4 sm:p-5 text-base sm:text-lg leading-relaxed text-ink max-w-prose">
+        <div className="rt-subtle-panel p-4 sm:p-5 text-[18px] sm:text-xl leading-relaxed font-medium text-ink max-w-prose">
           {passage}
         </div>
       )}
 
       {question.type === 'listen_choose' && (
         <div className="rt-subtle-panel px-5 py-4">
-          <p className="text-base sm:text-lg font-semibold text-ink text-center">
+          <p className="text-[18px] sm:text-xl font-bold text-ink text-center leading-snug">
             {question.transcript ?? question.audioText}
           </p>
         </div>
@@ -88,7 +88,7 @@ const ChoiceBasedActivity: React.FC<ActivityProps> = ({
 
       {question.type === 'add_subtract' && question.mathConcrete && (
         <div className="rt-subtle-panel p-5 space-y-4">
-          <p className="text-center font-mono text-2xl font-bold text-ink tabular-nums">
+          <p className="text-center font-mono text-[28px] sm:text-3xl font-bold text-ink tabular-nums">
             {question.mathConcrete.a} {question.mathConcrete.operator} {question.mathConcrete.b} = ?
           </p>
           {question.mathConcrete.operator === '+' ? (
@@ -121,9 +121,9 @@ const ChoiceBasedActivity: React.FC<ActivityProps> = ({
       )}
 
       {question.type === 'complete_sentence' && question.sentenceParts && (
-        <div className="rt-subtle-panel p-5 text-center text-lg sm:text-xl font-medium text-ink">
+        <div className="rt-subtle-panel p-5 text-center text-[20px] sm:text-2xl font-semibold leading-relaxed text-ink">
           <span>{question.sentenceParts.before}</span>{' '}
-          <span className="inline-block min-w-[72px] px-3 py-0.5 mx-1 border-b-2 border-accent font-bold text-accent">
+          <span className="inline-block min-w-[76px] px-3 py-0.5 mx-1 border-b-2 border-accent font-extrabold text-accent">
             {selected ? visibleOptions.find((o) => o.id === selected)?.label ?? '___' : '_____'}
           </span>{' '}
           <span>{question.sentenceParts.after}</span>
@@ -214,7 +214,7 @@ const LetterBuilderActivity: React.FC<ActivityProps> = ({
           return (
             <span
               key={slotIdx}
-              className={`w-12 h-14 sm:w-14 sm:h-16 rounded-lg border-2 flex items-center justify-center font-display text-2xl font-bold ${
+              className={`w-12 h-14 sm:w-14 sm:h-16 rounded-lg border-2 flex items-center justify-center font-display text-[28px] sm:text-3xl font-extrabold ${
                 char ? 'bg-surface border-accent text-ink' : 'border-dashed border-border-strong text-ink-muted/40'
               }`}
             >
@@ -238,7 +238,7 @@ const LetterBuilderActivity: React.FC<ActivityProps> = ({
                 onClearNudge?.();
               }}
               aria-label={`Pilih huruf ${ch}`}
-              className={`min-w-[52px] min-h-[52px] px-4 rounded-lg border-2 font-display text-xl font-bold transition-colors ${
+              className={`min-w-[54px] min-h-[56px] px-4 rounded-xl border-2 font-display text-[24px] sm:text-[26px] font-extrabold transition-colors ${
                 used
                   ? 'bg-surface-subtle border-border text-ink-muted/35'
                   : 'bg-surface border-border-strong text-ink hover:border-accent hover:bg-accent-soft'
@@ -842,8 +842,8 @@ const NumberLineActivity: React.FC<ActivityProps> = ({ question, locked, onSubmi
   return (
     <div className="space-y-5">
       <div className="text-center">
-        <p className="text-2xl font-display font-bold text-ink tabular-nums">{spec.operationLabel}</p>
-        {spec.jumpLabel && <p className="text-xs text-accent font-medium mt-0.5">{spec.jumpLabel}</p>}
+        <p className="text-[26px] sm:text-3xl font-display font-extrabold text-ink tabular-nums">{spec.operationLabel}</p>
+        {spec.jumpLabel && <p className="text-sm text-accent font-semibold mt-0.5">{spec.jumpLabel}</p>}
       </div>
 
       <div className="rt-subtle-panel p-4 overflow-x-auto">
@@ -862,7 +862,7 @@ const NumberLineActivity: React.FC<ActivityProps> = ({ question, locked, onSubmi
                   onSubmitAnswer(String(n));
                 }}
                 aria-label={`Angka ${n}${isStart ? ' (titik awal)' : ''}`}
-                className={`flex-1 min-w-[40px] min-h-[52px] rounded-lg border font-mono tabular-nums text-base font-bold flex flex-col items-center justify-center transition-colors ${
+                className={`flex-1 min-w-[42px] min-h-[54px] rounded-xl border font-mono tabular-nums text-[18px] font-extrabold flex flex-col items-center justify-center transition-colors ${
                   isTargetLocked
                     ? 'bg-success-soft border-success text-success'
                     : isPicked
@@ -873,7 +873,7 @@ const NumberLineActivity: React.FC<ActivityProps> = ({ question, locked, onSubmi
                 }`}
               >
                 <span>{n}</span>
-                {isStart && <span className="text-[10px] font-sans font-medium leading-none">awal</span>}
+                {isStart && <span className="text-[11px] font-sans font-semibold leading-none">awal</span>}
               </button>
             );
           })}
@@ -952,7 +952,7 @@ const SortGroupActivity: React.FC<ActivityProps> = ({
                     onClearNudge?.();
                   }}
                   aria-pressed={active}
-                  className={`min-h-[48px] px-4 py-2 rounded-lg border font-medium text-sm sm:text-base inline-flex items-center gap-2 transition-colors ${
+                  className={`min-h-[50px] px-4 py-2.5 rounded-xl border font-bold text-[16px] sm:text-[17px] inline-flex items-center gap-2 transition-colors ${
                     active
                       ? 'bg-accent-soft border-accent ring-2 ring-accent text-ink'
                       : 'bg-surface border-border-strong text-ink hover:bg-surface-subtle'
@@ -985,13 +985,13 @@ const SortGroupActivity: React.FC<ActivityProps> = ({
                 if (selectedItemId) placeInto(selectedItemId, g.id);
                 else setNudge('Pilih dulu satu item di atas.');
               }}
-              className={`min-h-[120px] p-4 rounded-xl border-2 text-left flex flex-col gap-3 transition-colors ${
+              className={`min-h-[124px] p-4 rounded-xl border-2 text-left flex flex-col gap-3 transition-colors ${
                 selectedItemId
                   ? 'border-dashed border-accent bg-accent-soft/40 hover:bg-accent-soft/70'
                   : 'border-border bg-surface'
               }`}
             >
-              <span className="text-sm font-bold text-ink">{g.label}</span>
+              <span className="text-[16px] sm:text-[17px] font-extrabold text-ink">{g.label}</span>
               <div className="flex flex-wrap gap-2">
                 {groupItems.map((gi) => (
                   <span key={gi.id} className="inline-flex items-center gap-1.5 text-sm text-success font-medium">

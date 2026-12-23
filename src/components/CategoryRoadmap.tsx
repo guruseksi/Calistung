@@ -28,6 +28,8 @@ import {
 } from '../features/adaptive-learning/roadPath';
 import { ArtworkImage, DOMAIN_FALLBACK_BG, ROADMAP_BG } from './ArtworkImage';
 import { ConfettiBurst } from './ConfettiBurst';
+import { InstallPWAButton } from './CommonUI';
+import { DeveloperCredit } from './DeveloperCredit';
 import { LeaderboardSheet } from './LeaderboardSheet';
 import { MagneticButton } from './MotionPrimitives';
 import {
@@ -447,7 +449,7 @@ export const CategoryRoadmap: React.FC<CategoryRoadmapProps> = ({
             />
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <MagneticButton
               type="button"
               strength={4}
@@ -462,6 +464,8 @@ export const CategoryRoadmap: React.FC<CategoryRoadmapProps> = ({
               <span>Peringkat</span>
             </MagneticButton>
 
+            <InstallPWAButton variant="icon" className="w-[42px] h-[42px] min-w-[42px] min-h-[42px]" />
+
             <MagneticButton
               type="button"
               strength={5}
@@ -469,10 +473,11 @@ export const CategoryRoadmap: React.FC<CategoryRoadmapProps> = ({
                 playUiSound('tap');
                 onOpenParent();
               }}
-              className="inline-flex items-center gap-1.5 min-h-[42px] px-3 sm:px-3.5 rounded-xl bg-white/95 border border-[#CBBCF9] text-xs sm:text-sm font-bold text-[#0F1B3D] shadow-[0_2px_8px_rgba(15,27,61,0.06)] cursor-pointer"
+              aria-label="Area Pendamping"
+              title="Area Pendamping"
+              className="inline-flex items-center justify-center w-[42px] h-[42px] min-w-[42px] min-h-[42px] p-0 rounded-xl bg-white/95 border border-[#CBBCF9] text-[#6D28D9] hover:bg-[#EFEAFF] hover:border-[#7C3AED] shadow-[0_2px_8px_rgba(15,27,61,0.06)] transition-colors cursor-pointer shrink-0"
             >
-              <ShieldCheck className="w-4 h-4 text-[#6D28D9]" aria-hidden="true" />
-              <span className="hidden sm:inline">Pendamping</span>
+              <ShieldCheck className="w-[18px] h-[18px]" strokeWidth={2.2} aria-hidden="true" />
             </MagneticButton>
           </div>
         </div>
@@ -939,6 +944,8 @@ export const CategoryRoadmap: React.FC<CategoryRoadmapProps> = ({
             );
           })}
         </div>
+
+        <DeveloperCredit variant="footer" className="mt-8" />
       </div>
 
       <LeaderboardSheet open={leaderboardOpen} onClose={() => setLeaderboardOpen(false)} />
