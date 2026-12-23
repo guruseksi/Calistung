@@ -1,6 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Award, Medal, Star, Trophy, X } from 'lucide-react';
+import { Award, Cloud, Medal, Star, Trophy, X } from 'lucide-react';
 import { DOMAIN_LABELS, GRADE_LABELS } from '../models/types';
 import { useApp } from '../app/AppContext';
 import {
@@ -27,8 +27,19 @@ export interface LeaderboardSheetProps {
  * Strictly read-only: delete/reset controls exist ONLY in Parent Area (Panel Pendamping).
  */
 export const LeaderboardSheet: React.FC<LeaderboardSheetProps> = ({ open, onClose }) => {
-  const { leaderboard, activeProfile } = useApp();
+  const { leaderboard, activeProfile, leaderboardSyncStatus, syncLeaderboardNow } = useApp();
   const [filter, setFilter] = useState<LeaderboardDomainFilter>('all');
+
+  useEffect(() => {
+    if (!open) return;
+    void syncLeaderboardNow();
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        void syncLeaderboardNow();
+      }
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [open, syncLeaderboardNow]);
 
   const ranked = useMemo(
     () => rankLeaderboardEntries(leaderboard, filter),
@@ -68,8 +79,15 @@ export const LeaderboardSheet: React.FC<LeaderboardSheetProps> = ({ open, onClos
                 <h2 className="font-display font-extrabold text-lg sm:text-2xl leading-tight !text-white truncate">
                   Papan Peringkat
                 </h2>
-                <p className="text-[11px] sm:text-sm text-[#E4DCFF] leading-snug">
-                  Tersimpan otomatis &amp; diperbarui langsung
+                <p className="text-[11px] sm:text-sm text-[#E4DCFF] leading-snug inline-flex items-center gap-1.5">
+                  <Cloud className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>
+                    {leaderboardSyncStatus === 'shared'
+                      ? 'Terhubung bersama · Semua perangkat'
+                      : leaderboardSyncStatus === 'local'
+                        ? 'Tersimpan lokal · Siap sinkron bersama'
+                        : 'Mode offline · Tersimpan lokal'}
+                  </span>
                 </p>
               </div>
             </div>

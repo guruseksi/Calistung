@@ -70,3 +70,28 @@ test('skips fullscreen when unsupported, ineligible target, or opted out', () =>
     false,
   );
 });
+
+test('skips fullscreen on mobile view so no native exit-fullscreen notice appears', () => {
+  assert.equal(
+    shouldRequestFullscreen({
+      isStandalonePwa: false,
+      isAlreadyFullscreen: false,
+      fullscreenSupported: true,
+      isEligibleButton: true,
+      optedOut: false,
+      isMobileView: true,
+    }),
+    false,
+  );
+  assert.equal(
+    shouldRequestFullscreen({
+      isStandalonePwa: false,
+      isAlreadyFullscreen: false,
+      fullscreenSupported: true,
+      isEligibleButton: true,
+      optedOut: false,
+      isMobileView: false,
+    }),
+    true,
+  );
+});

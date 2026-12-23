@@ -166,6 +166,8 @@ export const ParentArea: React.FC = () => {
     removeNote,
     removeProfile,
     leaderboard,
+    leaderboardSyncStatus,
+    syncLeaderboardNow,
     removeLeaderboardEntry,
     clearAllLeaderboard,
     getStudentProgressBundle,
@@ -205,19 +207,24 @@ export const ParentArea: React.FC = () => {
   const [detailRank, setDetailRank] = useState<number | null>(null);
   const [detailBundle, setDetailBundle] = useState<{
     profile: typeof activeProfile;
+    remoteEntry: (typeof leaderboard)[number] | null;
     progress: typeof progress;
     attempts: typeof attempts;
-  }>({ profile: null, progress: [], attempts: [] });
+  }>({ profile: null, remoteEntry: null, progress: [], attempts: [] });
   const [confirmDeleteLb, setConfirmDeleteLb] = useState<{ profileId: string; nickname: string } | null>(null);
   const [confirmResetLbOpen, setConfirmResetLbOpen] = useState(false);
 
-  const openStudentScoreDetail = (profileId: string, rank: number | null = null) => {
+  const openStudentScoreDetail = (
+    profileId: string,
+    rank: number | null = null,
+    entry?: (typeof leaderboard)[number] | null,
+  ) => {
     setDetailModalOpen(true);
     setDetailLoading(true);
     setDetailRank(rank);
     void getStudentProgressBundle(profileId)
       .then((bundle) => {
-        setDetailBundle(bundle);
+        setDetailBundle({ ...bundle, remoteEntry: entry ?? null });
       })
       .finally(() => {
         setDetailLoading(false);
@@ -673,7 +680,9 @@ export const ParentArea: React.FC = () => {
           <LeaderboardPanel
             entries={leaderboard}
             activeProfileId={activeProfile?.id}
-            onSelectStudent={(pid, r) => openStudentScoreDetail(pid, r)}
+            syncStatus={leaderboardSyncStatus}
+            onRefresh={syncLeaderboardNow}
+            onSelectStudent={(pid, r, entry) => openStudentScoreDetail(pid, r, entry)}
             onRequestDeleteEntry={(profileId, nickname) => setConfirmDeleteLb({ profileId, nickname })}
             onRequestResetAll={() => setConfirmResetLbOpen(true)}
           />
@@ -1909,7 +1918,10 @@ export const ParentArea: React.FC = () => {
         onConfirm={() => {
           if (confirmDeleteLb) {
             void removeLeaderboardEntry(confirmDeleteLb.profileId);
-            if (detailBundle.profile?.id === confirmDeleteLb.profileId) {
+            if (
+              detailBundle.profile?.id === confirmDeleteLb.profileId ||
+              detailBundle.remoteEntry?.profileId === confirmDeleteLb.profileId
+            ) {
               setDetailModalOpen(false);
             }
           }
@@ -1934,6 +1946,7 @@ export const ParentArea: React.FC = () => {
         open={detailModalOpen}
         loading={detailLoading}
         profile={detailBundle.profile}
+        remoteEntry={detailBundle.remoteEntry}
         progress={detailBundle.progress}
         attempts={detailBundle.attempts}
         rank={detailRank}

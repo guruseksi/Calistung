@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { ChevronRight, Medal, RotateCcw, Star, Trash2, Trophy } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ChevronRight, Cloud, Medal, RefreshCw, RotateCcw, Star, Trash2, Trophy } from 'lucide-react';
 import { DOMAIN_LABELS, GRADE_LABELS, type LeaderboardEntry } from '../../models/types';
 import {
   rankLeaderboardEntries,
@@ -26,7 +26,9 @@ const FILTERS: Array<{ id: LeaderboardDomainFilter; label: string }> = [
 export interface LeaderboardPanelProps {
   entries: LeaderboardEntry[];
   activeProfileId?: string | null;
-  onSelectStudent: (profileId: string, rank: number) => void;
+  syncStatus?: 'shared' | 'local' | 'offline';
+  onRefresh?: () => Promise<void> | void;
+  onSelectStudent: (profileId: string, rank: number, entry: LeaderboardEntry) => void;
   onRequestDeleteEntry: (profileId: string, nickname: string) => void;
   onRequestResetAll: () => void;
 }
@@ -39,11 +41,35 @@ export interface LeaderboardPanelProps {
 export const LeaderboardPanel: React.FC<LeaderboardPanelProps> = ({
   entries,
   activeProfileId,
+  syncStatus = 'shared',
+  onRefresh,
   onSelectStudent,
   onRequestDeleteEntry,
   onRequestResetAll,
 }) => {
   const [filter, setFilter] = useState<LeaderboardDomainFilter>('all');
+  const [refreshing, setRefreshing] = useState(false);
+
+  useEffect(() => {
+    if (!onRefresh) return;
+    void onRefresh();
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        void onRefresh();
+      }
+    }, 6000);
+    return () => window.clearInterval(timer);
+  }, [onRefresh]);
+
+  const handleRefresh = async () => {
+    if (!onRefresh || refreshing) return;
+    setRefreshing(true);
+    try {
+      await onRefresh();
+    } finally {
+      setRefreshing(false);
+    }
+  };
 
   const ranked = useMemo(
     () => rankLeaderboardEntries(entries, filter),
@@ -58,22 +84,43 @@ export const LeaderboardPanel: React.FC<LeaderboardPanelProps> = ({
             <Trophy className="w-6 h-6 text-[#D97706]" aria-hidden="true" />
             <span>Peringkat &amp; Nilai Murid</span>
           </h1>
-          <p className="text-sm text-ink-muted mt-0.5">
-            Tersimpan permanen secara realtime di perangkat ini. Ketuk nama murid untuk melihat rincian nilai dan indikator ketercapaian belajar.
+          <p className="text-sm text-ink-muted mt-0.5 inline-flex flex-wrap items-center gap-1.5">
+            <Cloud className="w-4 h-4 text-[#6D28D9] shrink-0" aria-hidden="true" />
+            <span>
+              {syncStatus === 'shared'
+                ? 'Terhubung ke 1 papan peringkat bersama lintas perangkat. Ketuk nama murid untuk rincian nilai.'
+                : syncStatus === 'local'
+                  ? 'Mode lokal (binding KV belum aktif di Cloudflare). Ketuk nama murid untuk rincian nilai.'
+                  : 'Mode offline. Perubahan lokal akan otomatis disinkronkan saat tersambung.'}
+            </span>
           </p>
         </div>
 
-        {entries.length > 0 && (
-          <button
-            type="button"
-            data-testid="reset-leaderboard-btn"
-            onClick={onRequestResetAll}
-            className="rt-btn-secondary px-3.5 py-2.5 min-h-[42px] text-xs sm:text-sm font-semibold text-[#991B1B] inline-flex items-center gap-1.5 self-start shrink-0"
-          >
-            <RotateCcw className="w-4 h-4" aria-hidden="true" />
-            <span>Reset Peringkat</span>
-          </button>
-        )}
+        <div className="flex items-center gap-2 self-start shrink-0">
+          {onRefresh && (
+            <button
+              type="button"
+              onClick={() => void handleRefresh()}
+              aria-label="Perbarui peringkat bersama"
+              title="Perbarui peringkat bersama"
+              className="rt-btn-secondary px-3 py-2.5 min-h-[42px] text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5"
+            >
+              <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} aria-hidden="true" />
+              <span>Segarkan</span>
+            </button>
+          )}
+          {entries.length > 0 && (
+            <button
+              type="button"
+              data-testid="reset-leaderboard-btn"
+              onClick={onRequestResetAll}
+              className="rt-btn-secondary px-3.5 py-2.5 min-h-[42px] text-xs sm:text-sm font-semibold text-[#991B1B] inline-flex items-center gap-1.5"
+            >
+              <RotateCcw className="w-4 h-4" aria-hidden="true" />
+              <span>Reset Peringkat</span>
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Filter Tabs */}
@@ -142,7 +189,7 @@ export const LeaderboardPanel: React.FC<LeaderboardPanelProps> = ({
                     <button
                       type="button"
                       data-testid={`student-name-btn-${entry.profileId}`}
-                      onClick={() => onSelectStudent(entry.profileId, entry.rank)}
+                      onClick={() => onSelectStudent(entry.profileId, entry.rank, entry)}
                       className="group inline-flex items-center gap-1.5 text-left max-w-full cursor-pointer focus-visible:outline-offset-2 rounded-lg"
                     >
                       <span className="font-display font-extrabold text-base text-[#0F1B3D] group-hover:text-[#5B21B6] group-hover:underline truncate">
@@ -188,7 +235,7 @@ export const LeaderboardPanel: React.FC<LeaderboardPanelProps> = ({
 
                   <button
                     type="button"
-                    onClick={() => onSelectStudent(entry.profileId, entry.rank)}
+                    onClick={() => onSelectStudent(entry.profileId, entry.rank, entry)}
                     className="rt-btn-secondary px-3 py-2 min-h-[40px] text-xs font-bold whitespace-nowrap"
                   >
                     Rincian Nilai

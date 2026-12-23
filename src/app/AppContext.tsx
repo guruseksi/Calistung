@@ -56,6 +56,13 @@ import {
 import { ALL_UNITS, getStarterUnlockIdsForGrade, getUnitById } from '../content/index';
 import { evaluateUnitProgress } from '../features/adaptive-learning/engine';
 import { computeLeaderboardEntry } from '../features/leaderboard/leaderboard';
+import { mergeSharedAndLocalLeaderboard } from '../../server/leaderboardCore';
+import {
+  deleteSharedLeaderboardEntry,
+  fetchSharedLeaderboard,
+  pushSharedLeaderboardEntries,
+  resetSharedLeaderboard,
+} from '../services/leaderboardSync';
 import {
   bindAudioGestureUnlock,
   setAmbientPreferences,
@@ -124,6 +131,7 @@ interface AppContextValue {
   reportArchives: LearningReportArchive[];
   moduleDrafts: EducatorModuleDraft[];
   leaderboard: LeaderboardEntry[];
+  leaderboardSyncStatus: 'shared' | 'local' | 'offline';
   parentGateOpen: boolean;
   openParentGate: () => void;
   closeParentGate: () => void;
@@ -151,6 +159,7 @@ interface AppContextValue {
   removeLeaderboardEntry: (profileId: string) => Promise<void>;
   clearAllLeaderboard: () => Promise<void>;
   refreshLeaderboard: () => Promise<void>;
+  syncLeaderboardNow: () => Promise<void>;
   getStudentProgressBundle: (profileId: string) => Promise<{
     profile: LearnerProfile | null;
     progress: UnitProgress[];
@@ -212,9 +221,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [reportArchives, setReportArchives] = useState<LearningReportArchive[]>([]);
   const [moduleDrafts, setModuleDrafts] = useState<EducatorModuleDraft[]>([]);
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
+  const [leaderboardSyncStatus, setLeaderboardSyncStatus] = useState<'shared' | 'local' | 'offline'>('offline');
   const leaderboardRef = useRef<LeaderboardEntry[]>([]);
   leaderboardRef.current = leaderboard;
   const leaderboardChannelRef = useRef<BroadcastChannel | null>(null);
+  const syncInFlightRef = useRef(false);
   const [parentGateOpen, setParentGateOpen] = useState(false);
 
   const activeProfile = useMemo(
@@ -332,6 +343,52 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   }, []);
 
+  const applyCanonicalLeaderboard = useCallback(async (rows: LeaderboardEntry[]) => {
+    setLeaderboard(rows);
+    leaderboardRef.current = rows;
+    await Promise.all(rows.map((row) => saveLeaderboardEntry(row)));
+  }, []);
+
+  const syncLeaderboardNow = useCallback(async () => {
+    if (syncInFlightRef.current) return;
+    syncInFlightRef.current = true;
+    try {
+      const localRows = await listLeaderboardEntries();
+      const remote = await fetchSharedLeaderboard();
+      if (!remote) {
+        setLeaderboardSyncStatus('offline');
+        setLeaderboard(localRows);
+        return;
+      }
+      if (!remote.shared) {
+        setLeaderboardSyncStatus('local');
+        setLeaderboard(localRows);
+        return;
+      }
+      setLeaderboardSyncStatus('shared');
+      const { entries, toUpload, toDeleteLocal } = mergeSharedAndLocalLeaderboard(localRows, remote);
+
+      if (toDeleteLocal.length > 0) {
+        await Promise.all(toDeleteLocal.map((id) => deleteLeaderboardEntry(id)));
+      }
+
+      if (toUpload.length > 0) {
+        const pushed = await pushSharedLeaderboardEntries(toUpload);
+        if (pushed && pushed.shared) {
+          await applyCanonicalLeaderboard(pushed.entries);
+          broadcastLeaderboard();
+          return;
+        }
+      }
+
+      await applyCanonicalLeaderboard(entries);
+    } catch {
+      setLeaderboardSyncStatus('offline');
+    } finally {
+      syncInFlightRef.current = false;
+    }
+  }, [applyCanonicalLeaderboard, broadcastLeaderboard]);
+
   const syncLeaderboardForProfile = useCallback(
     async (
       profile: LearnerProfile,
@@ -348,26 +405,48 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           return [...rest, entry];
         });
         broadcastLeaderboard();
+
+        // Push live to shared cross-device leaderboard so other phones see updates immediately.
+        const remote = await pushSharedLeaderboardEntries([entry]);
+        if (remote && remote.shared) {
+          setLeaderboardSyncStatus('shared');
+          await applyCanonicalLeaderboard(remote.entries);
+          broadcastLeaderboard();
+        } else if (remote && !remote.shared) {
+          setLeaderboardSyncStatus('local');
+        } else {
+          setLeaderboardSyncStatus('offline');
+        }
       } catch {
         // Non-fatal: keep learning flow smooth
       }
     },
-    [broadcastLeaderboard],
+    [applyCanonicalLeaderboard, broadcastLeaderboard],
   );
 
   useEffect(() => {
     bindAudioGestureUnlock();
-    if (typeof BroadcastChannel === 'undefined') return;
-    const ch = new BroadcastChannel(LEADERBOARD_CHANNEL_NAME);
-    leaderboardChannelRef.current = ch;
-    ch.onmessage = () => {
-      void refreshLeaderboard();
+    const handleFocusOrOnline = () => {
+      void syncLeaderboardNow();
     };
+    window.addEventListener('focus', handleFocusOrOnline);
+    window.addEventListener('online', handleFocusOrOnline);
+
+    let ch: BroadcastChannel | null = null;
+    if (typeof BroadcastChannel !== 'undefined') {
+      ch = new BroadcastChannel(LEADERBOARD_CHANNEL_NAME);
+      leaderboardChannelRef.current = ch;
+      ch.onmessage = () => {
+        void refreshLeaderboard();
+      };
+    }
     return () => {
+      window.removeEventListener('focus', handleFocusOrOnline);
+      window.removeEventListener('online', handleFocusOrOnline);
       leaderboardChannelRef.current = null;
-      ch.close();
+      ch?.close();
     };
-  }, [refreshLeaderboard]);
+  }, [refreshLeaderboard, syncLeaderboardNow]);
 
   useEffect(() => {
     applyDocumentTheme(activeProfile);
@@ -410,6 +489,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         }
         if (!cancelled) {
           setLeaderboard(boardRows);
+          leaderboardRef.current = boardRows;
+          void syncLeaderboardNow();
         }
 
         const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
@@ -773,15 +854,25 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       await deleteLeaderboardEntry(profileId);
       setLeaderboard((prev) => prev.filter((e) => e.profileId !== profileId));
       broadcastLeaderboard();
+      const remote = await deleteSharedLeaderboardEntry(profileId);
+      if (remote && remote.shared) {
+        setLeaderboardSyncStatus('shared');
+        await applyCanonicalLeaderboard(remote.entries);
+      }
     },
-    [broadcastLeaderboard],
+    [applyCanonicalLeaderboard, broadcastLeaderboard],
   );
 
   const clearAllLeaderboard = useCallback(async () => {
     await clearLeaderboardStore();
     setLeaderboard([]);
     broadcastLeaderboard();
-  }, [broadcastLeaderboard]);
+    const remote = await resetSharedLeaderboard();
+    if (remote && remote.shared) {
+      setLeaderboardSyncStatus('shared');
+      await applyCanonicalLeaderboard(remote.entries);
+    }
+  }, [applyCanonicalLeaderboard, broadcastLeaderboard]);
 
   const getStudentProgressBundle = useCallback(async (profileId: string) => {
     const profile = profilesRef.current.find((p) => p.id === profileId) ?? null;
@@ -918,6 +1009,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     reportArchives,
     moduleDrafts,
     leaderboard,
+    leaderboardSyncStatus,
     parentGateOpen,
     openParentGate: () => setParentGateOpen(true),
     closeParentGate: () => setParentGateOpen(false),
@@ -952,6 +1044,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     removeLeaderboardEntry,
     clearAllLeaderboard,
     refreshLeaderboard,
+    syncLeaderboardNow,
     getStudentProgressBundle,
     exportProfile,
     importProfile,

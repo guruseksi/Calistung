@@ -1258,6 +1258,127 @@ html[data-contrast="high"] .rt-dev-card {
   box-shadow: none;
 }
 
+/* Dynamic continuous orbiting lines around Calistung wordmark */
+@keyframes rtBrandOrbitCW {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+@keyframes rtBrandOrbitCCW {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: 100;
+  }
+}
+
+@keyframes rtBrandOrbitWave {
+  0% {
+    stroke-dashoffset: 0;
+    opacity: 0.45;
+  }
+  38% {
+    opacity: 0.92;
+  }
+  67% {
+    opacity: 0.35;
+  }
+  100% {
+    stroke-dashoffset: -100;
+    opacity: 0.45;
+  }
+}
+
+@keyframes rtBrandDotDriftA {
+  0%, 100% { transform: translate(0px, 0px) scale(0.9); opacity: 0.65; }
+  27% { transform: translate(10px, -11px) scale(1.15); opacity: 1; }
+  58% { transform: translate(2px, 10px) scale(0.82); opacity: 0.55; }
+  81% { transform: translate(-4px, -3px) scale(1.08); opacity: 0.9; }
+}
+
+@keyframes rtBrandDotDriftB {
+  0%, 100% { transform: translate(0px, 0px) scale(1); opacity: 0.72; }
+  31% { transform: translate(26px, -2px) scale(1.2); opacity: 1; }
+  63% { transform: translate(-20px, 1px) scale(0.8); opacity: 0.48; }
+  87% { transform: translate(11px, -3px) scale(1.06); opacity: 0.88; }
+}
+
+@keyframes rtBrandDotDriftC {
+  0%, 100% { transform: translate(0px, 0px) scale(0.92); opacity: 0.68; }
+  29% { transform: translate(-8px, -12px) scale(1.16); opacity: 1; }
+  57% { transform: translate(4px, 9px) scale(0.85); opacity: 0.52; }
+  83% { transform: translate(-3px, 3px) scale(1.05); opacity: 0.92; }
+}
+
+@keyframes rtBrandDotDriftD {
+  0%, 100% { transform: translate(0px, 0px) scale(0.88); opacity: 0.6; }
+  34% { transform: translate(-34px, -1px) scale(1.18); opacity: 0.96; }
+  68% { transform: translate(22px, 2px) scale(0.78); opacity: 0.45; }
+}
+
+.rt-brand-orbit-a {
+  animation: rtBrandOrbitCW 6.7s linear infinite;
+}
+
+.rt-brand-orbit-b {
+  animation: rtBrandOrbitCCW 9.3s linear infinite;
+}
+
+.rt-brand-orbit-c {
+  animation: rtBrandOrbitWave 4.9s linear infinite;
+}
+
+.rt-brand-dot-a {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rtBrandDotDriftA 5.9s ease-in-out infinite;
+}
+
+.rt-brand-dot-b {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rtBrandDotDriftB 7.3s ease-in-out infinite;
+}
+
+.rt-brand-dot-c {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rtBrandDotDriftC 6.4s ease-in-out infinite;
+}
+
+.rt-brand-dot-d {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rtBrandDotDriftD 8.7s ease-in-out infinite;
+}
+
+html[data-motion="reduced"] .rt-brand-orbit-a,
+html[data-motion="reduced"] .rt-brand-orbit-b,
+html[data-motion="reduced"] .rt-brand-orbit-c,
+html[data-motion="reduced"] .rt-brand-dot-a,
+html[data-motion="reduced"] .rt-brand-dot-b,
+html[data-motion="reduced"] .rt-brand-dot-c,
+html[data-motion="reduced"] .rt-brand-dot-d {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rt-brand-orbit-a,
+  .rt-brand-orbit-b,
+  .rt-brand-orbit-c,
+  .rt-brand-dot-a,
+  .rt-brand-dot-b,
+  .rt-brand-dot-c,
+  .rt-brand-dot-d {
+    animation: none !important;
+  }
+}
+
 /* Print stylesheet for Learning Report & Modul Ajar */
 @media print {
   body {

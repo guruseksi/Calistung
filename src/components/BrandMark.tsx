@@ -58,27 +58,78 @@ export const BrandMark: React.FC<{
       </svg>
 
       {showWordmark && (
-        <span className="relative inline-flex items-center px-1.5 py-0.5 leading-none">
-          {/* Playful marker-bold accent dots & short curved strokes */}
+        <span className="relative inline-flex items-center px-2.5 py-1 leading-none">
+          {/* Dynamic continuously orbiting lines & drifting dots circling the wordmark */}
           <svg
             aria-hidden="true"
-            viewBox="0 0 150 42"
+            viewBox="0 0 156 46"
             fill="none"
-            className="pointer-events-none absolute -inset-x-1 -inset-y-1 w-[calc(100%+8px)] h-[calc(100%+8px)]"
+            className="pointer-events-none absolute -inset-x-1.5 -inset-y-1 w-[calc(100%+12px)] h-[calc(100%+8px)] overflow-visible"
             preserveAspectRatio="none"
           >
-            <path d="M5 12C7 7 11 5 16 4" stroke={accentStroke} strokeWidth="2.4" strokeLinecap="round" />
-            <circle cx="3.5" cy="24" r="2.2" fill={dotFill} />
-            <circle cx="48" cy="4" r="2.1" fill={dotFill} />
-            <path d="M98 4C103 3 108 4 112 6.5" stroke={accentStroke} strokeWidth="2.2" strokeLinecap="round" />
-            <path d="M137 6C142 8 145 12 146 17" stroke={accentStroke} strokeWidth="2.4" strokeLinecap="round" />
-            <circle cx="146" cy="28" r="2.1" fill={dotFill} />
-            <path d="M62 38C68 40 76 40 83 38" stroke={accentStroke} strokeWidth="2.2" strokeLinecap="round" />
-            <circle cx="28" cy="37" r="2" fill={dotFill} />
-            <circle cx="122" cy="36.5" r="2" fill={dotFill} />
+            {/* Subtle guiding track */}
+            <rect
+              x="4"
+              y="4"
+              width="148"
+              height="38"
+              rx="19"
+              stroke={accentStroke}
+              strokeOpacity={isLight ? '0.16' : '0.14'}
+              strokeWidth="1.2"
+            />
+            {/* Primary orbiting arc — clockwise, organic dash pattern */}
+            <rect
+              x="4"
+              y="4"
+              width="148"
+              height="38"
+              rx="19"
+              pathLength={100}
+              stroke={accentStroke}
+              strokeWidth="2.3"
+              strokeLinecap="round"
+              strokeDasharray="11 26 6 21 9 27"
+              className="rt-brand-orbit-a"
+            />
+            {/* Secondary counter-orbiting fine stroke — counter-clockwise */}
+            <rect
+              x="2"
+              y="2.5"
+              width="152"
+              height="41"
+              rx="20.5"
+              pathLength={100}
+              stroke={isLight ? '#FFFFFF' : '#A855F7'}
+              strokeOpacity={isLight ? '0.7' : '0.68'}
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeDasharray="6 31 13 50"
+              className="rt-brand-orbit-b"
+            />
+            {/* Accent fast glint arc */}
+            <rect
+              x="6"
+              y="5.5"
+              width="144"
+              height="35"
+              rx="17.5"
+              pathLength={100}
+              stroke={isLight ? '#FDE047' : '#312E81'}
+              strokeOpacity={isLight ? '0.85' : '0.52'}
+              strokeWidth="1.9"
+              strokeLinecap="round"
+              strokeDasharray="4 42 7 47"
+              className="rt-brand-orbit-c"
+            />
+            {/* Floating sparkle dots gently orbiting with coprime periods */}
+            <circle cx="5" cy="23" r="2.2" fill={dotFill} className="rt-brand-dot-a" />
+            <circle cx="48" cy="3.5" r="2" fill={isLight ? '#FFFFFF' : '#A855F7'} className="rt-brand-dot-b" />
+            <circle cx="150" cy="24" r="2.1" fill={dotFill} className="rt-brand-dot-c" />
+            <circle cx="110" cy="42.5" r="1.9" fill={isLight ? '#FDE047' : '#4C1D95'} className="rt-brand-dot-d" />
           </svg>
           <span
-            className={`font-display font-extrabold tracking-[-0.03em] leading-none whitespace-nowrap ${
+            className={`relative z-10 font-display font-extrabold tracking-[-0.03em] leading-none whitespace-nowrap ${
               size >= 44 ? 'text-[26px]' : size >= 34 ? 'text-[22px]' : 'text-[19px]'
             } ${
               isLight

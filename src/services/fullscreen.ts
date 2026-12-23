@@ -10,11 +10,13 @@ export interface FullscreenDecisionInput {
   fullscreenSupported: boolean;
   isEligibleButton: boolean;
   optedOut: boolean;
+  isMobileView?: boolean;
 }
 
 export function shouldRequestFullscreen(input: FullscreenDecisionInput): boolean {
   if (!input.isEligibleButton) return false;
   if (input.optedOut) return false;
+  if (input.isMobileView) return false;
   if (input.isStandalonePwa) return false;
   if (input.isAlreadyFullscreen) return false;
   if (!input.fullscreenSupported) return false;
@@ -29,6 +31,19 @@ type VendorDocument = Document & {
 type VendorElement = HTMLElement & {
   webkitRequestFullscreen?: () => Promise<void> | void;
 };
+
+export function isMobileView(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    if (window.matchMedia('(max-width: 900px)').matches) return true;
+    if (window.matchMedia('(pointer: coarse)').matches) return true;
+    if (window.matchMedia('(hover: none)').matches) return true;
+  } catch {
+    // Fallback to UA check below
+  }
+  const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
+  return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(ua);
+}
 
 function isStandaloneMode(): boolean {
   if (typeof window === 'undefined') return false;
@@ -66,7 +81,9 @@ function isFullscreenSupported(): boolean {
 
 export function requestAppFullscreen(): void {
   if (typeof document === 'undefined') return;
-  if (isStandaloneMode() || getFullscreenElement() || !isFullscreenSupported()) return;
+  if (isMobileView() || isStandaloneMode() || getFullscreenElement() || !isFullscreenSupported()) {
+    return;
+  }
 
   const el = document.documentElement as VendorElement;
   try {
@@ -119,6 +136,7 @@ export function initAutoFullscreen(): () => void {
       fullscreenSupported: isFullscreenSupported(),
       isEligibleButton: true,
       optedOut,
+      isMobileView: isMobileView(),
     });
 
     if (shouldEnter) {

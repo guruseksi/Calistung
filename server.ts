@@ -3,6 +3,7 @@ import express from 'express';
 import type { NextFunction, Request, Response } from 'express';
 import fs from 'node:fs';
 import http from 'node:http';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -10,6 +11,15 @@ import {
   generateLayeredSvg,
   generateModulAjar,
 } from './server/educatorCore.ts';
+import {
+  applyBatchUpsert,
+  applyEntryDelete,
+  applyResetAll,
+  createEmptySharedState,
+  isValidProfileId,
+  normalizeSharedState,
+  type SharedLeaderboardState,
+} from './server/leaderboardCore.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -114,6 +124,46 @@ function educatorRateLimit(req: Request, res: Response, next: NextFunction): voi
   next();
 }
 
+// Serialized persistent store for the shared cross-device leaderboard in Node/Preview
+const LEADERBOARD_FILE =
+  process.env.LEADERBOARD_DATA_PATH || path.join(os.tmpdir(), 'calistung-shared-leaderboard.json');
+let leaderboardWriteChain: Promise<void> = Promise.resolve();
+
+function readSharedLeaderboardFile(nowIso: string): SharedLeaderboardState {
+  try {
+    if (!fs.existsSync(LEADERBOARD_FILE)) {
+      return createEmptySharedState(nowIso);
+    }
+    const raw = fs.readFileSync(LEADERBOARD_FILE, 'utf8');
+    return normalizeSharedState(JSON.parse(raw), nowIso);
+  } catch {
+    return createEmptySharedState(nowIso);
+  }
+}
+
+function writeSharedLeaderboardFile(state: SharedLeaderboardState): void {
+  const dir = path.dirname(LEADERBOARD_FILE);
+  fs.mkdirSync(dir, { recursive: true });
+  const tmpFile = `${LEADERBOARD_FILE}.${process.pid}.tmp`;
+  fs.writeFileSync(tmpFile, JSON.stringify(state), 'utf8');
+  fs.renameSync(tmpFile, LEADERBOARD_FILE);
+}
+
+function runLeaderboardMutation<T>(
+  mutator: (current: SharedLeaderboardState, nowIso: string) => { state: SharedLeaderboardState; result: T },
+): Promise<T> {
+  let out!: T;
+  const next = leaderboardWriteChain.then(() => {
+    const nowIso = new Date().toISOString();
+    const current = readSharedLeaderboardFile(nowIso);
+    const { state, result } = mutator(current, nowIso);
+    writeSharedLeaderboardFile(state);
+    out = result;
+  });
+  leaderboardWriteChain = next.catch(() => {});
+  return next.then(() => out);
+}
+
 async function startServer(): Promise<void> {
   const app = express();
   app.disable('x-powered-by');
@@ -155,6 +205,51 @@ async function startServer(): Promise<void> {
   app.post('/api/educator/layered-svg', educatorRateLimit, async (req, res) => {
     const result = await generateLayeredSvg(process.env.GEMINI_API_KEY, req.body);
     res.status(result.status).json(result.body);
+  });
+
+  // Shared cross-device realtime leaderboard endpoints
+  app.get('/api/leaderboard', (_req, res) => {
+    const nowIso = new Date().toISOString();
+    const state = readSharedLeaderboardFile(nowIso);
+    res.json({ ...state, shared: true, reason: 'ok' });
+  });
+
+  app.post('/api/leaderboard', educatorRateLimit, async (req, res) => {
+    const body = req.body && typeof req.body === 'object' ? (req.body as Record<string, unknown>) : {};
+    const list = Array.isArray(body.entries)
+      ? body.entries
+      : body.entry
+        ? [body.entry]
+        : [];
+    try {
+      const state = await runLeaderboardMutation((current, nowIso) => {
+        const applied = applyBatchUpsert(current, list, nowIso);
+        return { state: applied.state, result: applied.state };
+      });
+      res.json({ ...state, shared: true, reason: 'ok' });
+    } catch {
+      res.status(500).json({ error: 'Gagal menyimpan peringkat bersama.' });
+    }
+  });
+
+  app.delete('/api/leaderboard', educatorRateLimit, async (req, res) => {
+    const resetAll = req.query.all === '1';
+    const profileId = typeof req.query.profileId === 'string' ? req.query.profileId : '';
+    if (!resetAll && !isValidProfileId(profileId)) {
+      res.status(400).json({ error: 'Parameter profileId tidak valid.' });
+      return;
+    }
+    try {
+      const state = await runLeaderboardMutation((current, nowIso) => {
+        const nextState = resetAll
+          ? applyResetAll(current, nowIso)
+          : applyEntryDelete(current, profileId, nowIso);
+        return { state: nextState, result: nextState };
+      });
+      res.json({ ...state, shared: true, reason: 'ok' });
+    } catch {
+      res.status(500).json({ error: 'Gagal menghapus data peringkat bersama.' });
+    }
   });
 
   // JSON parse / middleware error handler
