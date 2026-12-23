@@ -35,8 +35,8 @@ NODE_ENV=production npm start
 
 ## Panduan Deploy ke Cloudflare Pages (Auto-Deploy Git + Auto-Update PWA)
 
-Repositori ini sudah dikonfigurasi penuh untuk Cloudflare Pages dengan nama proyek **`calistung`**:
-- `wrangler.jsonc` — `name: "calistung"`, `pages_build_output_dir: "./dist"`, `compatibility_flags: ["nodejs_compat"]`.
+Repositori ini sudah dikonfigurasi penuh untuk Cloudflare Pages dengan nama proyek **`inkusi`**:
+- `wrangler.jsonc` — `name: "inkusi"`, `pages_build_output_dir: "./dist"`, `compatibility_flags: ["nodejs_compat"]`.
 - `.node-version` — mengunci versi Node.js **`22`**.
 - `public/_headers` — header keamanan + `no-cache, no-store, must-revalidate` untuk `/`, `/index.html`, `/sw.js`, `/registerSW.js`, `no-cache` untuk `/manifest.webmanifest`, serta `immutable` untuk `/assets/*` ber-hash agar pembaruan langsung diterima tanpa cache basi.
 - `public/_redirects` — `/* /index.html 200` untuk routing SPA.
@@ -65,19 +65,19 @@ git push -u origin main
 2. Di menu kiri, pilih **Compute (Workers)** → **Workers & Pages**.
 3. Klik **Create** → pilih tab **Pages** (**penting**: jangan pilih tab *Workers*!).
 4. Pada bagian *Connect to Git*, klik **Import an existing Git repository**.
-5. Otorisasi akun GitHub Anda, lalu pilih repositori **`calistung`**, dan klik **Begin setup**.
+5. Otorisasi akun GitHub Anda, lalu pilih repositori **`guruseksi/Calistung`**, dan klik **Begin setup**.
 
 ### Langkah 3 — Isi Pengaturan Build Persis Berikut
 | Kolom | Nilai yang Diisi |
 | :--- | :--- |
-| **Project name** | `calistung` *(wajib sama persis dengan `wrangler.jsonc`)* |
+| **Project name** | `inkusi` *(wajib sama persis dengan `wrangler.jsonc`)* |
 | **Production branch** | `main` |
 | **Framework preset** | `None` |
-| **Build command** | `npm run build` |
+| **Build command** | `bun run build` *(atau `npm run build` bila tidak memakai Bun)* |
 | **Build output directory** | `dist` |
 | **Root directory** | *(biarkan kosong)* |
 
-> **Jika sebelumnya sudah ada proyek bernama `ruangtumbuh`**: buat proyek Pages baru dengan nama **`calistung`** agar cocok dengan `wrangler.jsonc` (atau ubah `name` di `wrangler.jsonc` agar sama persis dengan nama proyek di dashboard). Jika berbeda, deploy akan gagal dengan error `code: 8000007`.
+> **Penting (hindari error `code: 8000007`)**: pastikan **Project name** di dashboard Cloudflare Pages persis **`inkusi`** (domain bawaan Cloudflare: **`https://inkusi.pages.dev`**). Jika proyek di dashboard Anda memakai ejaan lain (misalnya `inkulsi` atau `inklusi`), samakan baris `"name"` di `wrangler.jsonc` agar 100% identik.
 
 ### Langkah 4 — Atur Environment Variables
 Buka bagian **Environment variables (advanced)** lalu tambahkan untuk **Production**:
@@ -93,7 +93,7 @@ Buka bagian **Environment variables (advanced)** lalu tambahkan untuk **Producti
 Klik **Save and Deploy**, lalu tunggu 1–3 menit sampai status berubah menjadi **Success**.
 
 ### Langkah 5 — Pastikan Auto-Deploy Git & Auto-Update PWA Aktif
-1. Buka proyek **calistung** → **Settings** → **Builds & deployments** (atau **Builds**).
+1. Buka proyek **inkusi** → **Settings** → **Builds & deployments** (atau **Builds**).
 2. Pastikan **Branch control** → **Production branch** adalah `main` dan **Automatic deployments** dalam keadaan **Enabled / Aktif**.
 3. Mulai sekarang, setiap kali Anda mengubah kode lalu menjalankan:
    ```bash
@@ -101,7 +101,7 @@ Klik **Save and Deploy**, lalu tunggu 1–3 menit sampai status berubah menjadi 
    git commit -m "feat: pembaruan materi atau tampilan"
    git push origin main
    ```
-   Cloudflare Pages otomatis membangun ulang dan menayangkan versi terbaru ke `https://calistung.pages.dev`.
+   Cloudflare Pages otomatis membangun ulang dan menayangkan versi terbaru ke `https://inkusi.pages.dev`.
 4. **Pembaruan pada HP/PWA yang sudah terinstal**:
    - Karena `sw.js`, `registerSW.js`, dan `index.html` disajikan tanpa cache basi, perangkat otomatis memeriksa versi baru saat pengguna membuka ulang aplikasi, saat tersambung kembali ke internet, atau tiap 60 menit.
    - Jika anak **tidak** sedang mengerjakan soal, aplikasi otomatis menyegarkan diri satu kali ke versi baru.
@@ -109,8 +109,8 @@ Klik **Save and Deploy**, lalu tunggu 1–3 menit sampai status berubah menjadi 
    - Pengguna tidak perlu mencopot atau menginstal ulang aplikasi, dan progres belajar lokal tetap aman.
 
 ### Langkah 6 — Verifikasi Setelah Deploy
-1. Buka URL produksi `https://calistung.pages.dev` (atau domain kustom Anda) dan pastikan halaman depan tampil normal.
-2. Buka `https://calistung.pages.dev/api/health` — pastikan mengembalikan JSON:
+1. Buka URL produksi `https://inkusi.pages.dev` (atau domain kustom Anda) dan pastikan halaman depan tampil normal.
+2. Buka `https://inkusi.pages.dev/api/health` — pastikan mengembalikan JSON:
    ```json
    {"status":"ok","app":"CALISTUNG","offlineCore":true}
    ```
@@ -123,16 +123,16 @@ Klik **Save and Deploy**, lalu tunggu 1–3 menit sampai status berubah menjadi 
 ### Alternatif Deploy Tanpa GitHub
 - **Via Wrangler CLI** (mendukung `functions/api/*`, `_headers`, dan `_redirects`):
   ```bash
-  npm run build
-  npx wrangler pages deploy dist --project-name=calistung
+  bun run build
+  npx wrangler pages deploy dist --project-name=inkusi
   ```
 - **Via Direct Upload** (unggah folder `dist/` di dashboard): hanya menayangkan berkas statis (fitur murid, TTS offline, laporan, dan Studio Guru templat offline tetap bekerja penuh), **namun** `functions/api/*` (`/api/health` & `/api/educator/*`) **tidak** ikut ter-deploy. Untuk auto-deploy dan fungsi penuh, tetap gunakan koneksi GitHub.
 
 ### Memasang Domain Sendiri (Opsional)
-Buka proyek **calistung** → **Custom domains** → **Set up a custom domain** → masukkan domain Anda (mis. `calistung.sekolah.sch.id`) → ikuti petunjuk penambahan data DNS `CNAME` hingga sertifikat SSL/HTTPS aktif.
+Buka proyek **inkusi** → **Custom domains** → **Set up a custom domain** → masukkan domain Anda (mis. `calistung.sekolah.sch.id`) → ikuti petunjuk penambahan data DNS `CNAME` hingga sertifikat SSL/HTTPS aktif.
 
 ### Pemecahan Masalah (Troubleshooting)
-- **Error `code: 8000007` (Project not found)**: pastikan **Project name** di dashboard Cloudflare Pages persis **`calistung`** (huruf kecil semua), sama dengan field `"name"` di `wrangler.jsonc`.
+- **Error `code: 8000007` (Project not found)**: pastikan **Project name** di dashboard Cloudflare Pages persis **`inkusi`** (huruf kecil semua), sama dengan field `"name"` di `wrangler.jsonc`.
 - **Error versi Node saat build**: pastikan `NODE_VERSION` = `22` terpasang di *Settings → Environment variables* (Production) dan file `.node-version` ikut ter-push ke GitHub.
 - **Error `bun.lock` saat install dependensi**: jika Cloudflare mencoba memasang dependensi dengan Bun lalu gagal, hapus file `bun.lock` di repositori GitHub Anda dan push ulang agar Cloudflare memakai `npm`.
 - **PWA di HP lama belum langsung berubah setelah push**: pastikan deploy di Cloudflare sudah berstatus **Success**, lalu tutup penuh aplikasi (swipe away) dan buka kembali saat HP terhubung internet (tunggu beberapa detik agar Service Worker selesai mengunduh versi baru).

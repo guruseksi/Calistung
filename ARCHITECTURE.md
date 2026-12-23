@@ -56,7 +56,7 @@ Endpoint:
 
 ## 5. Deployment ke Cloudflare Pages
 Konfigurasi siap pakai:
-- `wrangler.jsonc` (`name: "calistung"`, `pages_build_output_dir: "./dist"`, `compatibility_flags: ["nodejs_compat"]`).
+- `wrangler.jsonc` (`name: "inkusi"`, `pages_build_output_dir: "./dist"`, `compatibility_flags: ["nodejs_compat"]`).
 - `.node-version` (`22`) untuk mengunci versi Node.js saat build.
 - `public/_headers` (header keamanan, `no-cache, no-store, must-revalidate` untuk `/`, `/index.html`, `/sw.js`, `/registerSW.js`, `no-cache` untuk `/manifest.webmanifest`, `no-store` untuk `/api/*`, `immutable` untuk `/assets/*`).
 - `public/_redirects` (`/* /index.html 200` untuk SPA routing).
