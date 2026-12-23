@@ -51,7 +51,7 @@ export const AppHeader: React.FC<{
           aria-label="Kembali ke beranda Calistung"
           className="inline-flex items-center gap-2.5 min-h-[44px] text-left cursor-pointer rounded-xl focus-visible:outline-offset-4"
         >
-          <BrandMark size={34} showWordmark={!title} />
+          <BrandMark size={40} showWordmark={!title} />
           {title && (
             <span className="font-display font-extrabold text-lg sm:text-xl text-[#0F1B3D] truncate">
               {title}

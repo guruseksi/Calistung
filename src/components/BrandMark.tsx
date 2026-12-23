@@ -1,18 +1,24 @@
 import React, { useId } from 'react';
 
+/**
+ * Bold, clear, memorable circular line-art Calistung logo.
+ * Visually identical geometry to /icon.svg and the installed PWA icons,
+ * cleanly fused with smooth dynamic orbiting lines around the wordmark.
+ */
 export const BrandMark: React.FC<{
   size?: number;
   showWordmark?: boolean;
   tone?: 'default' | 'light';
   className?: string;
-}> = ({ size = 38, showWordmark = true, tone = 'default', className = '' }) => {
+}> = ({ size = 40, showWordmark = true, tone = 'default', className = '' }) => {
   const gradId = useId();
   const isLight = tone === 'light';
-  const accentStroke = isLight ? '#DDD0FF' : '#7C3AED';
-  const dotFill = isLight ? '#DDD0FF' : '#8B5CF6';
+  const accentStroke = isLight ? '#DDD0FF' : '#5B21B6';
+  const dotFill = isLight ? '#FACC15' : '#7C3AED';
 
   return (
-    <span className={`inline-flex items-center gap-2.5 select-none shrink-0 ${className}`}>
+    <span className={`inline-flex items-center gap-2 select-none shrink-0 ${className}`}>
+      {/* Bold Circular Line-Art Emblem */}
       <svg
         width={size}
         height={size}
@@ -20,46 +26,64 @@ export const BrandMark: React.FC<{
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
-        className="shrink-0 drop-shadow-[0_3px_8px_rgba(91,33,182,0.22)]"
+        className="shrink-0 drop-shadow-[0_4px_12px_rgba(91,33,182,0.28)]"
       >
         <defs>
-          <linearGradient id={gradId} x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#A855F7" />
-            <stop offset="48%" stopColor="#6D28D9" />
-            <stop offset="100%" stopColor="#1E1B4B" />
+          <linearGradient id={gradId} x1="7" y1="5" x2="57" y2="59" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#8B5CF6" />
+            <stop offset="50%" stopColor="#5B21B6" />
+            <stop offset="100%" stopColor="#0F1B3D" />
           </linearGradient>
         </defs>
-        <rect width="64" height="64" rx="18" fill={`url(#${gradId})`} />
-        <rect
-          x="1.5"
-          y="1.5"
-          width="61"
-          height="61"
-          rx="16.5"
+        <circle cx="32" cy="32" r="30.5" fill={`url(#${gradId})`} />
+        <circle
+          cx="32"
+          cy="32"
+          r="28.5"
           stroke="#FFFFFF"
-          strokeOpacity="0.22"
-          strokeWidth="1.5"
+          strokeOpacity="0.28"
+          strokeWidth="1.25"
         />
-        {/* Chunky white open-book speech bubble */}
+        {/* Subtle rotating outer glint arc */}
+        <circle
+          cx="32"
+          cy="32"
+          r="28.5"
+          pathLength={100}
+          stroke="#FACC15"
+          strokeOpacity="0.78"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          strokeDasharray="12 38 8 42"
+          className="rt-brand-emblem-ring"
+        />
+        {/* Bold, unmistakable open book silhouette */}
         <path
-          d="M14.5 22.5C14.5 19.2 17.2 16.8 20.5 16.8H25.2C28.3 16.8 30.7 18.2 32 20.4C33.3 18.2 35.7 16.8 38.8 16.8H43.5C46.8 16.8 49.5 19.2 49.5 22.5V39.2C49.5 42.3 47 44.8 43.9 44.8H37.8C35.8 44.8 34.1 45.7 32.9 47.1C32.4 47.7 31.6 47.7 31.1 47.1C29.9 45.7 28.2 44.8 26.2 44.8H25.1L19.6 49.4C18.6 50.2 17.1 49.5 17.1 48.2V44.1C15.5 43.1 14.5 41.3 14.5 39.2V22.5Z"
-          fill="#FFFFFF"
+          d="M14.5 26C14.5 22.25 17.5 19.75 21.5 19.75H26.25C29.25 19.75 31.1 21.25 32 23.5C32.9 21.25 34.75 19.75 37.75 19.75H42.5C46.5 19.75 49.5 22.25 49.5 26V41.25C49.5 43.75 47.5 45.5 45 45.5H37.75C34.75 45.5 32.9 46.88 32 49C31.1 46.88 29.25 45.5 26.25 45.5H19C16.5 45.5 14.5 43.75 14.5 41.25V26Z"
+          stroke="#FFFFFF"
+          strokeWidth="4.25"
+          strokeLinecap="round"
+          strokeLinejoin="round"
         />
-        {/* Deep indigo-navy heart */}
+        <path d="M32 23.75V48.5" stroke="#FFFFFF" strokeWidth="3.5" strokeLinecap="round" />
+        {/* Warm gold 4-point genius star crowning the book */}
         <path
-          d="M32 39.8C31.6 39.8 31.2 39.6 30.9 39.3L25.8 34.4C23.9 32.6 23.9 29.5 25.7 27.6C27.4 25.9 30.1 25.9 31.8 27.5L32 27.8L32.2 27.5C33.9 25.9 36.6 25.9 38.3 27.6C40.1 29.5 40.1 32.6 38.2 34.4L33.1 39.3C32.8 39.6 32.4 39.8 32 39.8Z"
-          fill="#1E1B6D"
+          d="M32 8L34.25 13.5L39.75 15.75L34.25 18L32 23.5L29.75 18L24.25 15.75L29.75 13.5L32 8Z"
+          fill="#FACC15"
+          stroke="#0F1B3D"
+          strokeOpacity="0.14"
+          strokeWidth="0.6"
+          strokeLinejoin="round"
         />
-        {/* Crisp white 4-point sparkle inside heart */}
-        <path
-          d="M32 29.2L33 32L35.8 33L33 34L32 36.8L31 34L28.2 33L31 32L32 29.2Z"
-          fill="#FFFFFF"
-        />
+        {/* Clean high-contrast reading lines & golden writing slash */}
+        <path d="M21 29.75H26.5" stroke="#DDD0FF" strokeWidth="3" strokeLinecap="round" />
+        <path d="M21 36.75H25.25" stroke="#DDD0FF" strokeWidth="3" strokeLinecap="round" />
+        <path d="M38 36.75L43.5 29.25" stroke="#FACC15" strokeWidth="3.25" strokeLinecap="round" />
       </svg>
 
       {showWordmark && (
         <span className="relative inline-flex items-center px-2.5 py-1 leading-none">
-          {/* Dynamic continuously orbiting lines & drifting dots circling the wordmark */}
+          {/* Clean, refined orbiting frame circling the Calistung wordmark */}
           <svg
             aria-hidden="true"
             viewBox="0 0 156 46"
@@ -67,7 +91,6 @@ export const BrandMark: React.FC<{
             className="pointer-events-none absolute -inset-x-1.5 -inset-y-1 w-[calc(100%+12px)] h-[calc(100%+8px)] overflow-visible"
             preserveAspectRatio="none"
           >
-            {/* Subtle guiding track */}
             <rect
               x="4"
               y="4"
@@ -75,10 +98,9 @@ export const BrandMark: React.FC<{
               height="38"
               rx="19"
               stroke={accentStroke}
-              strokeOpacity={isLight ? '0.16' : '0.14'}
-              strokeWidth="1.2"
+              strokeOpacity={isLight ? '0.18' : '0.13'}
+              strokeWidth="1.15"
             />
-            {/* Primary orbiting arc — clockwise, organic dash pattern */}
             <rect
               x="4"
               y="4"
@@ -87,54 +109,35 @@ export const BrandMark: React.FC<{
               rx="19"
               pathLength={100}
               stroke={accentStroke}
-              strokeWidth="2.3"
+              strokeWidth="2.1"
               strokeLinecap="round"
-              strokeDasharray="11 26 6 21 9 27"
+              strokeDasharray="13 26 7 54"
               className="rt-brand-orbit-a"
             />
-            {/* Secondary counter-orbiting fine stroke — counter-clockwise */}
             <rect
-              x="2"
+              x="2.5"
               y="2.5"
-              width="152"
+              width="151"
               height="41"
               rx="20.5"
               pathLength={100}
-              stroke={isLight ? '#FFFFFF' : '#A855F7'}
-              strokeOpacity={isLight ? '0.7' : '0.68'}
-              strokeWidth="1.6"
+              stroke={isLight ? '#FACC15' : '#A855F7'}
+              strokeOpacity={isLight ? '0.88' : '0.72'}
+              strokeWidth="1.5"
               strokeLinecap="round"
-              strokeDasharray="6 31 13 50"
+              strokeDasharray="7 38 11 44"
               className="rt-brand-orbit-b"
             />
-            {/* Accent fast glint arc */}
-            <rect
-              x="6"
-              y="5.5"
-              width="144"
-              height="35"
-              rx="17.5"
-              pathLength={100}
-              stroke={isLight ? '#FDE047' : '#312E81'}
-              strokeOpacity={isLight ? '0.85' : '0.52'}
-              strokeWidth="1.9"
-              strokeLinecap="round"
-              strokeDasharray="4 42 7 47"
-              className="rt-brand-orbit-c"
-            />
-            {/* Floating sparkle dots gently orbiting with coprime periods */}
-            <circle cx="5" cy="23" r="2.2" fill={dotFill} className="rt-brand-dot-a" />
-            <circle cx="48" cy="3.5" r="2" fill={isLight ? '#FFFFFF' : '#A855F7'} className="rt-brand-dot-b" />
-            <circle cx="150" cy="24" r="2.1" fill={dotFill} className="rt-brand-dot-c" />
-            <circle cx="110" cy="42.5" r="1.9" fill={isLight ? '#FDE047' : '#4C1D95'} className="rt-brand-dot-d" />
+            <circle cx="5" cy="23" r="2.1" fill={dotFill} className="rt-brand-dot-a" />
+            <circle cx="150" cy="24" r="2" fill={isLight ? '#FFFFFF' : '#0F1B3D'} className="rt-brand-dot-c" />
           </svg>
           <span
-            className={`relative z-10 font-display font-extrabold tracking-[-0.03em] leading-none whitespace-nowrap ${
-              size >= 44 ? 'text-[26px]' : size >= 34 ? 'text-[22px]' : 'text-[19px]'
+            className={`relative z-10 font-display font-extrabold tracking-[-0.025em] leading-none whitespace-nowrap ${
+              size >= 44 ? 'text-[26px]' : size >= 38 ? 'text-[23px]' : 'text-[20px]'
             } ${
               isLight
                 ? 'text-white'
-                : 'bg-gradient-to-r from-[#7C3AED] via-[#5B21B6] to-[#0F1B3D] bg-clip-text text-transparent'
+                : 'bg-gradient-to-r from-[#5B21B6] via-[#312E81] to-[#0F1B3D] bg-clip-text text-transparent'
             }`}
           >
             Calistung

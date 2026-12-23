@@ -232,7 +232,7 @@ export const LearnerHomePage: React.FC = () => {
         </div>
       </div>
 
-      <DeveloperCredit variant="footer" className="pt-2" />
+      <DeveloperCredit variant="footer" className="mt-7 sm:mt-9 pt-2 pb-1" />
 
       <LeaderboardSheet open={leaderboardOpen} onClose={() => setLeaderboardOpen(false)} />
     </div>

@@ -945,7 +945,7 @@ export const CategoryRoadmap: React.FC<CategoryRoadmapProps> = ({
           })}
         </div>
 
-        <DeveloperCredit variant="footer" className="mt-8" />
+        <DeveloperCredit variant="footer" className="mt-12 pb-2" />
       </div>
 
       <LeaderboardSheet open={leaderboardOpen} onClose={() => setLeaderboardOpen(false)} />

@@ -266,7 +266,7 @@ export const OnboardingFlow: React.FC = () => {
             </form>
           </div>
         </div>
-        <DeveloperCredit variant="footer" className="mt-auto pb-safe pb-3" />
+        <DeveloperCredit variant="footer" className="mt-auto pt-6 pb-safe pb-2" />
       </main>
     </div>
   );

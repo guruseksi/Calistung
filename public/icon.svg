@@ -1,13 +1,36 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Logo Calistung">
   <defs>
-    <linearGradient id="bg" x1="48" y1="32" x2="464" y2="480" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#A855F7" />
-      <stop offset="50%" stop-color="#6D28D9" />
-      <stop offset="100%" stop-color="#1E1B4B" />
+    <linearGradient id="cl-bg" x1="56" y1="40" x2="456" y2="472" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8B5CF6" />
+      <stop offset="50%" stop-color="#5B21B6" />
+      <stop offset="100%" stop-color="#0F1B3D" />
     </linearGradient>
   </defs>
-  <rect width="512" height="512" rx="140" fill="url(#bg)" />
-  <path d="M116 180C116 153 138 134 164 134H202C226 134 246 146 256 163C266 146 286 134 310 134H348C374 134 396 153 396 180V314C396 338 376 358 351 358H302C286 358 273 366 263 377C259 382 253 382 249 377C239 366 226 358 210 358H201L157 395C149 402 137 396 137 386V352C124 344 116 330 116 314V180Z" fill="#FFFFFF" />
-  <path d="M256 318C253 318 250 317 247 314L206 275C191 260 191 236 206 221C220 207 241 207 254 220L256 222L258 220C271 207 292 207 306 221C321 236 321 260 306 275L265 314C262 317 259 318 256 318Z" fill="#1E1B6D" />
-  <path d="M256 234L264 256L286 264L264 272L256 294L248 272L226 264L248 256L256 234Z" fill="#FFFFFF" />
+  <!-- Crisp outer circular badge with high-contrast white rim -->
+  <circle cx="256" cy="256" r="244" fill="url(#cl-bg)" />
+  <circle cx="256" cy="256" r="228" fill="none" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="10" />
+  <!-- Bold, memorable circular line-art open book + stylized C wings (fills ~66% of badge) -->
+  <path
+    d="M116 208C116 178 140 158 172 158H210C234 158 249 170 256 188C263 170 278 158 302 158H340C372 158 396 178 396 208V330C396 350 380 364 360 364H302C278 364 263 375 256 392C249 375 234 364 210 364H152C132 364 116 350 116 330V208Z"
+    fill="none"
+    stroke="#FFFFFF"
+    stroke-width="34"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <!-- Strong center spine creating clear book silhouette -->
+  <path d="M256 190V388" fill="none" stroke="#FFFFFF" stroke-width="28" stroke-linecap="round" />
+  <!-- Bold warm-gold 4-point spark star crowning the book (smart & unforgettable focal point) -->
+  <path
+    d="M256 64L274 108L318 126L274 144L256 188L238 144L194 126L238 108L256 64Z"
+    fill="#FACC15"
+    stroke="#0F1B3D"
+    stroke-opacity="0.14"
+    stroke-width="4"
+    stroke-linejoin="round"
+  />
+  <!-- Two clean high-contrast symbolic accents: Reading bars & Writing/Plus spark -->
+  <path d="M168 238H212" fill="none" stroke="#DDD0FF" stroke-width="24" stroke-linecap="round" />
+  <path d="M168 294H202" fill="none" stroke="#DDD0FF" stroke-width="24" stroke-linecap="round" />
+  <path d="M304 294L348 234" fill="none" stroke="#FACC15" stroke-width="26" stroke-linecap="round" />
 </svg>

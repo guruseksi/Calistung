@@ -1321,6 +1321,10 @@ html[data-contrast="high"] .rt-dev-card {
   68% { transform: translate(22px, 2px) scale(0.78); opacity: 0.45; }
 }
 
+.rt-brand-emblem-ring {
+  animation: rtBrandOrbitCW 10.5s linear infinite;
+}
+
 .rt-brand-orbit-a {
   animation: rtBrandOrbitCW 6.7s linear infinite;
 }
@@ -1357,25 +1361,74 @@ html[data-contrast="high"] .rt-dev-card {
   animation: rtBrandDotDriftD 8.7s ease-in-out infinite;
 }
 
+/* Per-letter dynamic multi-directional fly-in & graceful fly-out loop */
+@keyframes rtCreditGlyphCycle {
+  0% {
+    opacity: 0;
+    transform: translate3d(var(--rt-ix, 0px), var(--rt-iy, -22px), 0) rotate(var(--rt-ir, -16deg)) scale(0.42);
+    filter: blur(3px);
+  }
+  11% {
+    opacity: 1;
+    transform: translate3d(0px, 0px, 0) rotate(0deg) scale(1.06);
+    filter: blur(0px);
+  }
+  16%, 76% {
+    opacity: 1;
+    transform: translate3d(0px, 0px, 0) rotate(0deg) scale(1);
+    filter: blur(0px);
+  }
+  90% {
+    opacity: 0;
+    transform: translate3d(var(--rt-ox, 18px), var(--rt-oy, 18px), 0) rotate(var(--rt-or, 18deg)) scale(0.5);
+    filter: blur(3px);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--rt-ix, 0px), var(--rt-iy, -22px), 0) rotate(var(--rt-ir, -16deg)) scale(0.42);
+    filter: blur(3px);
+  }
+}
+
+.rt-credit-glyph {
+  display: inline-block;
+  will-change: transform, opacity;
+  animation: rtCreditGlyphCycle 7.4s cubic-bezier(0.22, 1, 0.36, 1) infinite both;
+}
+
+html[data-contrast="high"] .rt-credit-glyph {
+  color: #000000 !important;
+}
+
+html[data-motion="reduced"] .rt-brand-emblem-ring,
 html[data-motion="reduced"] .rt-brand-orbit-a,
 html[data-motion="reduced"] .rt-brand-orbit-b,
 html[data-motion="reduced"] .rt-brand-orbit-c,
 html[data-motion="reduced"] .rt-brand-dot-a,
 html[data-motion="reduced"] .rt-brand-dot-b,
 html[data-motion="reduced"] .rt-brand-dot-c,
-html[data-motion="reduced"] .rt-brand-dot-d {
+html[data-motion="reduced"] .rt-brand-dot-d,
+html[data-motion="reduced"] .rt-credit-glyph {
   animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+  filter: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .rt-brand-emblem-ring,
   .rt-brand-orbit-a,
   .rt-brand-orbit-b,
   .rt-brand-orbit-c,
   .rt-brand-dot-a,
   .rt-brand-dot-b,
   .rt-brand-dot-c,
-  .rt-brand-dot-d {
+  .rt-brand-dot-d,
+  .rt-credit-glyph {
     animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
   }
 }
 

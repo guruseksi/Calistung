@@ -1,13 +1,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Logo Calistung">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#A855F7" />
-      <stop offset="50%" stop-color="#6D28D9" />
-      <stop offset="100%" stop-color="#1E1B4B" />
+    <linearGradient id="clm-bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8B5CF6" />
+      <stop offset="50%" stop-color="#5B21B6" />
+      <stop offset="100%" stop-color="#0F1B3D" />
     </linearGradient>
   </defs>
-  <rect width="512" height="512" fill="url(#bg)" />
-  <path d="M138 192C138 169 156 153 178 153H210C231 153 247 163 256 177C265 163 281 153 302 153H334C356 153 374 169 374 192V304C374 325 357 342 336 342H295C282 342 270 348 262 358C259 362 253 362 250 358C242 348 230 342 217 342H209L172 373C165 379 155 374 155 365V337C145 330 138 318 138 304V192Z" fill="#FFFFFF" />
-  <path d="M256 308C253 308 251 307 248 305L214 272C201 260 201 239 214 226C225 215 243 215 254 226L256 228L258 226C269 215 287 215 298 226C311 239 311 260 298 272L264 305C261 307 259 308 256 308Z" fill="#1E1B6D" />
-  <path d="M256 238L263 256L281 263L263 270L256 288L249 270L231 263L249 256L256 238Z" fill="#FFFFFF" />
+  <rect width="512" height="512" fill="url(#clm-bg)" />
+  <g transform="translate(256 256) scale(0.76) translate(-256 -256)">
+    <circle cx="256" cy="256" r="228" fill="none" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="11" />
+    <path
+      d="M116 208C116 178 140 158 172 158H210C234 158 249 170 256 188C263 170 278 158 302 158H340C372 158 396 178 396 208V330C396 350 380 364 360 364H302C278 364 263 375 256 392C249 375 234 364 210 364H152C132 364 116 350 116 330V208Z"
+      fill="none"
+      stroke="#FFFFFF"
+      stroke-width="34"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    <path d="M256 190V388" fill="none" stroke="#FFFFFF" stroke-width="28" stroke-linecap="round" />
+    <path
+      d="M256 64L274 108L318 126L274 144L256 188L238 144L194 126L238 108L256 64Z"
+      fill="#FACC15"
+      stroke="#0F1B3D"
+      stroke-opacity="0.14"
+      stroke-width="4"
+      stroke-linejoin="round"
+    />
+    <path d="M168 238H212" fill="none" stroke="#DDD0FF" stroke-width="24" stroke-linecap="round" />
+    <path d="M168 294H202" fill="none" stroke="#DDD0FF" stroke-width="24" stroke-linecap="round" />
+    <path d="M304 294L348 234" fill="none" stroke="#FACC15" stroke-width="26" stroke-linecap="round" />
+  </g>
 </svg>

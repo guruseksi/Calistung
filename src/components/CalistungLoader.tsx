@@ -1,7 +1,7 @@
 import React from 'react';
 
 /**
- * Calistung loading view combining an animated SVG Path Draw brand emblem
+ * Calistung loading view combining the bold circular line-art brand emblem
  * with Directional Shimmer Skeleton placeholders matching the main layout.
  */
 export const CalistungLoader: React.FC<{
@@ -17,51 +17,64 @@ export const CalistungLoader: React.FC<{
     }`}
   >
     <div className="w-full max-w-md flex flex-col items-center gap-6">
-      {/* SVG Path Draw Emblem */}
+      {/* Bold Circular SVG Path Draw Emblem matching BrandMark & PWA icons */}
       <div className="flex flex-col items-center gap-2.5">
         <svg
-          width="72"
-          height="72"
-          viewBox="0 0 72 72"
+          width="80"
+          height="80"
+          viewBox="0 0 64 64"
           fill="none"
           aria-hidden="true"
-          className="drop-shadow-[0_6px_16px_rgba(91,33,182,0.18)]"
+          className="drop-shadow-[0_6px_18px_rgba(91,33,182,0.26)]"
         >
-          <rect x="4" y="4" width="64" height="64" rx="20" fill="#FFFFFF" />
-          <rect
-            x="4"
-            y="4"
-            width="64"
-            height="64"
-            rx="20"
-            stroke="#6D28D9"
-            strokeWidth="3"
-            className="rt-svg-draw"
-            style={{ ['--rt-path-len' as string]: '232' }}
-          />
-          <path
-            d="M18 25.5C18 22.5 20.5 20.5 23.5 20.5H28.5C31.8 20.5 34.4 22 36 24.4C37.6 22 40.2 20.5 43.5 20.5H48.5C51.5 20.5 54 22.5 54 25.5V43C54 46 51.6 48.2 48.6 48.2H42.2C40.1 48.2 38.2 49.2 36.8 50.8C36.4 51.3 35.6 51.3 35.2 50.8C33.8 49.2 31.9 48.2 29.8 48.2H28.5L22.8 52.8C21.8 53.6 20.4 52.9 20.4 51.6V47.4C18.9 46.5 18 44.9 18 43V25.5Z"
-            stroke="#0F1B3D"
-            strokeWidth="2.8"
+          <defs>
+            <linearGradient id="cl-loader-bg" x1="7" y1="5" x2="57" y2="59" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#8B5CF6" />
+              <stop offset="50%" stopColor="#5B21B6" />
+              <stop offset="100%" stopColor="#0F1B3D" />
+            </linearGradient>
+          </defs>
+          <circle cx="32" cy="32" r="30.5" fill="url(#cl-loader-bg)" />
+          <circle
+            cx="32"
+            cy="32"
+            r="28.5"
+            stroke="#FFFFFF"
+            strokeOpacity="0.45"
+            strokeWidth="1.5"
             strokeLinecap="round"
-            strokeLinejoin="round"
-            className="rt-svg-draw rt-svg-draw-delay-1"
+            className="rt-svg-draw"
             style={{ ['--rt-path-len' as string]: '180' }}
           />
           <path
-            d="M36 42.5L30.8 37.5C28.9 35.7 28.9 32.7 30.7 30.8C32.4 29.1 35 29.2 36 30.7C37 29.2 39.6 29.1 41.3 30.8C43.1 32.7 43.1 35.7 41.2 37.5L36 42.5Z"
-            stroke="#7C3AED"
-            strokeWidth="2.6"
+            d="M14.5 26C14.5 22.25 17.5 19.75 21.5 19.75H26.25C29.25 19.75 31.1 21.25 32 23.5C32.9 21.25 34.75 19.75 37.75 19.75H42.5C46.5 19.75 49.5 22.25 49.5 26V41.25C49.5 43.75 47.5 45.5 45 45.5H37.75C34.75 45.5 32.9 46.88 32 49C31.1 46.88 29.25 45.5 26.25 45.5H19C16.5 45.5 14.5 43.75 14.5 41.25V26Z"
+            stroke="#FFFFFF"
+            strokeWidth="4.25"
+            strokeLinecap="round"
             strokeLinejoin="round"
-            className="rt-svg-draw rt-svg-draw-delay-2"
-            style={{ ['--rt-path-len' as string]: '60' }}
+            className="rt-svg-draw rt-svg-draw-delay-1"
+            style={{ ['--rt-path-len' as string]: '140' }}
           />
+          <path
+            d="M32 23.75V48.5"
+            stroke="#FFFFFF"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+            className="rt-svg-draw rt-svg-draw-delay-2"
+            style={{ ['--rt-path-len' as string]: '28' }}
+          />
+          <path
+            d="M32 8L34.25 13.5L39.75 15.75L34.25 18L32 23.5L29.75 18L24.25 15.75L29.75 13.5L32 8Z"
+            fill="#FACC15"
+          />
+          <path d="M21 29.75H26.5" stroke="#DDD0FF" strokeWidth="3" strokeLinecap="round" />
+          <path d="M21 36.75H25.25" stroke="#DDD0FF" strokeWidth="3" strokeLinecap="round" />
+          <path d="M38 36.75L43.5 29.25" stroke="#FACC15" strokeWidth="3.25" strokeLinecap="round" />
         </svg>
         <p className="font-display font-extrabold text-xl text-[#0F1B3D] tracking-tight">Calistung</p>
         <p className="text-xs font-medium text-[#4B5575]">{message}</p>
       </div>
 
-      {/* Directional Shimmer Skeleton preview cards */}
       <div className="w-full space-y-3" aria-hidden="true">
         <div className="rt-skeleton-shimmer h-14 w-full rounded-2xl" />
         <div className="grid grid-cols-3 gap-2.5">
