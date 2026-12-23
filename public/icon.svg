@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Logo Calistung">
+  <defs>
+    <linearGradient id="bg" x1="48" y1="32" x2="464" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A855F7" />
+      <stop offset="50%" stop-color="#6D28D9" />
+      <stop offset="100%" stop-color="#1E1B4B" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="140" fill="url(#bg)" />
+  <path d="M116 180C116 153 138 134 164 134H202C226 134 246 146 256 163C266 146 286 134 310 134H348C374 134 396 153 396 180V314C396 338 376 358 351 358H302C286 358 273 366 263 377C259 382 253 382 249 377C239 366 226 358 210 358H201L157 395C149 402 137 396 137 386V352C124 344 116 330 116 314V180Z" fill="#FFFFFF" />
+  <path d="M256 318C253 318 250 317 247 314L206 275C191 260 191 236 206 221C220 207 241 207 254 220L256 222L258 220C271 207 292 207 306 221C321 236 321 260 306 275L265 314C262 317 259 318 256 318Z" fill="#1E1B6D" />
+  <path d="M256 234L264 256L286 264L264 272L256 294L248 272L226 264L248 256L256 234Z" fill="#FFFFFF" />
+</svg>

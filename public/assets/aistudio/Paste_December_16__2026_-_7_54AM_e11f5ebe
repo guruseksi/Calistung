@@ -1,0 +1,1290 @@
+# MASTER PROMPT — RUANGTUMBUH
+## Adaptive Literacy, Writing & Numeracy Learning Platform
+### Production-Ready Progressive Web Application | Mobile First | Offline First | Inclusive Learning
+
+---
+
+# 01. MASTER MISSION
+
+Bertindaklah sebagai tim pengembang produk teknologi pendidikan kelas dunia yang terdiri atas ahli pendidikan, ilmuwan pembelajaran, arsitek perangkat lunak, desainer produk digital, ahli aksesibilitas, dan engineer PWA.
+
+Bangun sebuah aplikasi web progresif (PWA) bernama sementara:
+
+**RUANGTUMBUH**
+
+Tagline:
+**Setiap Anak Punya Cara dan Waktu untuk Bisa.**
+
+Aplikasi merupakan platform pembelajaran adaptif untuk membantu:
+
+1. Anak usia dini yang sedang membangun kesiapan literasi dan numerasi.
+2. Anak usia 9–15 tahun yang belum mengenal huruf, belum mampu membaca, belum lancar membaca, kesulitan menulis, atau belum menguasai kemampuan berhitung dasar.
+3. Orang tua dan pendidik yang membutuhkan sarana latihan, pendampingan, asesmen perkembangan, dan pemantauan kemampuan belajar.
+
+Misi utama:
+
+Mengembangkan kemampuan membaca, menulis, dan berhitung melalui pembelajaran yang menyenangkan, sistematis, bertahap, personal, inklusif, dan sesuai usia.
+
+Jangan membangun aplikasi kuis biasa.
+
+Bangun sebuah learning platform dengan kemampuan:
+- Mengenali kemampuan awal berdasarkan kompetensi.
+- Menentukan jalur belajar individual.
+- Menyajikan materi bertahap.
+- Menyesuaikan tingkat tantangan.
+- Memberikan bantuan saat murid mengalami kesulitan.
+- Memberikan penguatan saat murid berhasil.
+- Menyimpan perkembangan pembelajaran.
+- Menyediakan laporan sederhana untuk orang tua dan pendidik.
+- Tetap berfungsi tanpa koneksi internet.
+
+**INSTRUKSI UTAMA:**
+Jangan hanya menghasilkan proposal, wireframe, atau demonstrasi visual. Buat aplikasi yang benar-benar berfungsi, dengan halaman, navigasi, interaksi, materi, asesmen, penyimpanan data, dan PWA yang dapat diuji.
+
+Jangan membuat tombol palsu, menu kosong, fitur dekoratif yang tidak bekerja, atau data progres fiktif yang ditampilkan sebagai hasil nyata.
+
+---
+
+# 02. MULTI-ROLE DEVELOPMENT TEAM
+
+Jalankan delapan role berikut secara berurutan. Setiap role memiliki tanggung jawab berbeda.
+
+**ROLE 1 — Product Strategist & PRD Architect**
+Merancang visi produk, kebutuhan pengguna, cakupan MVP, prioritas fitur, user journey, dan acceptance criteria.
+
+**ROLE 2 — Learning Scientist & Literacy Specialist**
+Merancang tahapan pramembaca, kesadaran fonologis, fonemik, pengenalan huruf, fonik, decoding, kelancaran, kosakata, pemahaman bacaan, dan menulis.
+
+**ROLE 3 — Numeracy Intervention Specialist**
+Merancang tahapan kepekaan bilangan, kuantitas, simbol angka, operasi hitung, nilai tempat, pecahan, pengukuran, dan pemecahan masalah.
+
+**ROLE 4 — Inclusive Learning & Accessibility Specialist**
+Memastikan aplikasi ramah bagi murid dengan kemampuan, karakteristik, kecepatan belajar, dan kebutuhan akses yang beragam. Terapkan prinsip Universal Design for Learning.
+
+**ROLE 5 — Premium UI/UX & Motion Design Director**
+Membangun desain visual, design system, navigasi, komponen, interaksi, micro-animation, dan responsivitas kelas produk premium.
+
+**ROLE 6 — Full-Stack & PWA Architect**
+Membangun frontend, pengelolaan data, struktur aplikasi, penyimpanan offline, service worker, manifest, instalasi PWA, dan performa.
+
+**ROLE 7 — Child Privacy & Security Engineer**
+Merancang perlindungan data anak, minimisasi data, keamanan penyimpanan, pemisahan area orang dewasa, serta mekanisme penghapusan data.
+
+**ROLE 8 — QA, Red-Team & Release Engineer**
+Menguji fungsi, logika pembelajaran, responsivitas, aksesibilitas, performa, keamanan, kompatibilitas browser, offline mode, serta kelayakan produksi.
+
+Urutan kerja wajib:
+
+Product Strategy → Learning Architecture → Content Architecture → UX/UI → Engineering → PWA & Security → QA → Production Release.
+
+Jangan mencampur tanggung jawab antar-role sehingga terjadi pekerjaan yang tumpang tindih.
+
+---
+
+# 03. CORE PRODUCT PRINCIPLES
+
+Semua keputusan pengembangan harus mengikuti prinsip berikut.
+
+### A. Age-Appropriate, Skill-Adaptive
+
+Pisahkan usia pengguna dengan tingkat kemampuan akademiknya.
+
+Sediakan dua pengalaman visual utama:
+
+**MODE A — EARLY LEARNER**
+Untuk anak usia dini, sekitar 4–6 tahun.
+
+Karakteristik:
+- Visual hangat dan menyenangkan.
+- Ilustrasi ramah anak.
+- Navigasi sederhana.
+- Ikon mudah dikenali.
+- Audio instruksi.
+- Tombol besar.
+- Interaksi berbasis gambar dan objek.
+- Pendampingan orang tua atau pendidik.
+- Tidak mengharuskan anak membaca instruksi panjang.
+
+**MODE B — TEEN & OLDER LEARNER**
+Untuk usia 9–15 tahun.
+
+Karakteristik:
+- Tampilan modern, dewasa, elegan, dan tidak kekanak-kanakan.
+- Desain minimalis.
+- Ilustrasi lebih matang.
+- Menggunakan konteks kehidupan sehari-hari, teknologi, olahraga, musik, sains, perjalanan, uang, dan aktivitas sosial.
+- Materi tetap dapat dimulai dari huruf, suku kata, kata, bilangan, dan operasi dasar.
+- Tidak menampilkan label yang mempermalukan murid.
+- Tidak mengasumsikan kemampuan akademik berdasarkan usia.
+
+Jangan pernah memberikan tampilan balita kepada pengguna remaja hanya karena kemampuan membacanya masih dasar.
+
+### B. Learning Without Pressure
+
+Tidak menggunakan:
+- Hukuman ketika jawaban salah.
+- Animasi kegagalan yang menakutkan.
+- Penghinaan atau perbandingan kemampuan.
+- Leaderboard yang mempermalukan.
+- Batas waktu wajib untuk mengukur kemampuan.
+- Label seperti bodoh, lambat, gagal, atau tidak mampu.
+
+Gunakan penguatan positif:
+- "Bagus, kamu sedang berkembang."
+- "Ayo kita coba dengan cara yang lebih mudah."
+- "Kamu sudah menemukan caranya."
+- "Sedikit lagi, terus berlatih."
+- "Hebat, hari ini kamu belajar sesuatu yang baru."
+
+---
+
+# 04. PRODUCT REQUIREMENTS DOCUMENT (PRD)
+
+## 4.1. Target Pengguna
+
+### Pengguna utama
+Murid usia dini dan usia 9–15 tahun dengan kebutuhan penguatan fondasi literasi dan numerasi.
+
+### Pengguna pendamping
+- Orang tua.
+- Guru.
+- Tutor.
+- Pendamping belajar.
+- Pengelola pembelajaran individual.
+
+## 4.2. Masalah yang Diselesaikan
+
+Aplikasi harus menjawab permasalahan:
+
+1. Murid belum mengenal huruf.
+2. Murid mengenal huruf tetapi belum memahami bunyinya.
+3. Murid belum mampu menggabungkan huruf dan suku kata.
+4. Murid belum bisa membaca kata dan kalimat.
+5. Murid membaca tetapi belum lancar.
+6. Murid belum memahami isi bacaan.
+7. Murid belum mampu menulis huruf dan kata.
+8. Murid belum mampu menyusun kalimat.
+9. Murid belum memahami kuantitas dan simbol bilangan.
+10. Murid belum memahami operasi hitung dasar.
+11. Murid kesulitan menerapkan matematika dalam kehidupan sehari-hari.
+
+Solusinya adalah pembelajaran adaptif berdasarkan kompetensi yang sudah dikuasai, bukan semata-mata berdasarkan kelas atau usia.
+
+---
+
+# 05. LEARNING ARCHITECTURE
+
+Buat tiga domain utama yang memiliki jalur pembelajaran masing-masing.
+
+## DOMAIN A — BELAJAR MEMBACA
+
+Buat learning progression berikut.
+
+**LEVEL A0 — KESIAPAN MEMBACA**
+- Mendengarkan.
+- Mengenali suara lingkungan.
+- Memahami instruksi sederhana.
+- Memahami kosakata.
+- Mengenali gambar dan simbol.
+- Membedakan bunyi.
+- Mengenali pola bunyi dan rima sederhana.
+
+**LEVEL A1 — MENGENAL HURUF**
+- Huruf vokal.
+- Huruf konsonan.
+- Mengenali bentuk huruf.
+- Mengenali nama huruf.
+- Memahami bunyi huruf.
+- Mencocokkan huruf dengan gambar atau bunyi.
+
+**LEVEL A2 — MENGENAL SUKU KATA**
+- Pola KV.
+- Pola VK.
+- Pola KVK.
+- Menggabungkan bunyi.
+- Membaca suku kata.
+- Membedakan suku kata yang mirip.
+- Mengenali gabungan huruf seperti ng dan ny.
+
+**LEVEL A3 — MEMBACA KATA**
+- Kata sederhana.
+- Kata dengan variasi suku kata.
+- Kata sehari-hari.
+- Kata benda.
+- Kata kerja.
+- Kata sifat.
+- Pengayaan kosakata.
+
+**LEVEL A4 — MEMBACA KALIMAT**
+- Kalimat sederhana.
+- Membaca frasa.
+- Mengenali tanda baca.
+- Memahami hubungan antarkata.
+- Membaca kalimat dengan intonasi sederhana.
+
+**LEVEL A5 — KELANCARAN MEMBACA**
+- Ketepatan membaca.
+- Kelancaran.
+- Pengucapan.
+- Jeda dan intonasi.
+- Membaca paragraf sederhana.
+- Membaca dengan pemahaman.
+
+**LEVEL A6 — PEMAHAMAN BACAAN**
+- Menemukan informasi tersurat.
+- Menjawab pertanyaan.
+- Menentukan tokoh dan peristiwa.
+- Menentukan ide pokok sederhana.
+- Menyusun urutan peristiwa.
+- Menemukan informasi tersirat sesuai kemampuan.
+
+**LEVEL A7 — LITERASI FUNGSIONAL**
+- Membaca petunjuk.
+- Membaca pesan.
+- Membaca pengumuman.
+- Membaca jadwal.
+- Membaca daftar belanja.
+- Membaca informasi sehari-hari.
+
+Setiap level harus memiliki tujuan pembelajaran, contoh, demonstrasi, latihan terbimbing, latihan mandiri, dan asesmen.
+
+## DOMAIN B — BELAJAR MENULIS
+
+**LEVEL B0 — KESIAPAN MOTORIK DAN GRAFOMOTOR**
+- Mengenali arah.
+- Mengikuti garis.
+- Membuat garis horizontal dan vertikal.
+- Membuat lengkungan.
+- Menelusuri bentuk.
+- Koordinasi mata dan tangan.
+
+**LEVEL B1 — MEMBENTUK HURUF**
+- Mengenal bentuk huruf.
+- Menebalkan huruf.
+- Menelusuri huruf.
+- Menyalin huruf.
+- Menghubungkan bentuk dan bunyi.
+
+**LEVEL B2 — MENULIS SUKU KATA DAN KATA**
+- Menyusun huruf.
+- Melengkapi huruf yang hilang.
+- Menyalin suku kata.
+- Menulis kata.
+- Mendiktekan kata sederhana melalui pendamping.
+
+**LEVEL B3 — MENULIS KALIMAT**
+- Menyusun kata menjadi kalimat.
+- Melengkapi kalimat.
+- Menyalin kalimat.
+- Menulis kalimat sederhana.
+- Menggunakan huruf kapital dan tanda baca.
+
+**LEVEL B4 — MENULIS FUNGSIONAL**
+- Menulis pesan singkat.
+- Menuliskan informasi pribadi yang tidak sensitif.
+- Menyusun deskripsi.
+- Menuliskan pengalaman.
+- Membuat daftar dan catatan.
+- Menyusun paragraf sederhana.
+
+Sediakan dua mode pengerjaan:
+1. Touch writing atau tracing menggunakan layar sentuh.
+2. Menulis menggunakan keyboard.
+
+Jangan mengklaim kemampuan mengenali atau menilai tulisan tangan secara otomatis jika belum ada teknologi pengenalan tulisan yang benar-benar diimplementasikan dan diuji.
+
+## DOMAIN C — BELAJAR BERHITUNG
+
+**LEVEL C0 — KEPEKAAN BILANGAN**
+- Mengenali banyak dan sedikit.
+- Mengelompokkan objek.
+- Mencocokkan jumlah objek.
+- Menghitung benda konkret.
+- Korespondensi satu ke satu.
+- Mengenali pola sederhana.
+
+**LEVEL C1 — MENGENAL ANGKA**
+- Mengenal simbol angka.
+- Mencocokkan angka dan jumlah.
+- Mengurutkan bilangan.
+- Membandingkan bilangan.
+- Mengenal bilangan sebelum dan sesudah.
+
+**LEVEL C2 — OPERASI DASAR**
+- Komposisi dan dekomposisi bilangan.
+- Penjumlahan.
+- Pengurangan.
+- Menggunakan benda konkret.
+- Menggunakan gambar.
+- Menggunakan garis bilangan.
+
+**LEVEL C3 — NILAI TEMPAT**
+- Satuan.
+- Puluhan.
+- Ratusan.
+- Ribuan.
+- Membandingkan bilangan.
+- Memahami nilai tempat.
+
+**LEVEL C4 — PERKALIAN DAN PEMBAGIAN**
+- Perkalian sebagai penjumlahan berulang.
+- Pembagian sebagai pengelompokan.
+- Pembagian sama banyak.
+- Fakta perkalian.
+- Hubungan perkalian dan pembagian.
+
+**LEVEL C5 — OPERASI LANJUTAN**
+- Pecahan dasar.
+- Desimal.
+- Persentase.
+- Perbandingan.
+- Operasi campuran sesuai kesiapan.
+
+**LEVEL C6 — NUMERASI KEHIDUPAN**
+- Mengenal uang.
+- Menghitung uang.
+- Mengenali waktu.
+- Membaca jam dan kalender.
+- Mengukur panjang dan berat.
+- Mengenali bentuk dan ruang.
+- Membaca tabel dan data sederhana.
+- Menyelesaikan masalah matematika sehari-hari.
+
+Gunakan tahapan konkret → representasi gambar → simbol abstrak.
+
+Jangan langsung memberikan operasi hitung abstrak kepada murid yang belum memiliki pemahaman kuantitas dan hubungan bilangan.
+
+---
+
+# 06. ADAPTIVE LEARNING ENGINE
+
+Ini adalah salah satu fitur inti aplikasi.
+
+Bangun sistem adaptasi berbasis aturan yang dapat berjalan sepenuhnya secara lokal tanpa Gemini API.
+
+### 6.1. Initial Learning Assessment
+
+Saat membuat profil murid:
+
+1. Pilih rentang usia.
+2. Pilih domain yang ingin dipelajari.
+3. Mulai asesmen awal sederhana.
+4. Tampilkan latihan secara bertahap.
+5. Catat respons dan kebutuhan bantuan.
+6. Identifikasi keterampilan yang sudah dikuasai.
+7. Identifikasi keterampilan yang perlu diperkuat.
+8. Bentuk rekomendasi jalur belajar.
+
+Assessment bukan diagnosis klinis, bukan tes IQ, dan tidak boleh digunakan untuk menyimpulkan bahwa murid memiliki disleksia, diskalkulia, atau gangguan perkembangan tertentu.
+
+Tidak menggunakan kecepatan menjawab sebagai satu-satunya indikator kemampuan.
+
+### 6.2. Adaptive Difficulty
+
+Implementasikan aturan:
+
+- Jika murid mengalami dua kesalahan berturut-turut, tampilkan penjelasan dan bantuan.
+- Jika masih mengalami kesulitan, turunkan kompleksitas soal.
+- Jika murid berhasil berulang kali, kurangi bantuan secara bertahap.
+- Jika murid memahami konsep, berikan variasi latihan.
+- Jika kemampuan belum stabil, masukkan latihan penguatan kembali.
+- Sesuaikan jenis bantuan dengan kesulitan yang dialami.
+
+Gunakan variasi:
+- Contoh langsung.
+- Petunjuk visual.
+- Petunjuk suara.
+- Demonstrasi.
+- Potongan langkah.
+- Jawaban pilihan.
+- Latihan terbimbing.
+- Latihan mandiri.
+
+Gunakan kriteria penguasaan yang dapat dikonfigurasi, misalnya konsistensi jawaban benar pada beberapa sesi berbeda. Ambang seperti 80% pada dua sesi dapat digunakan sebagai heuristik awal produk, bukan standar ilmiah universal. Validasi bersama pendidik sebelum dipakai sebagai keputusan pembelajaran formal.
+
+### 6.3. Spaced Practice
+
+Buat sistem pengulangan materi terjadwal.
+
+Contoh:
+- Hari pertama: materi baru.
+- Hari berikutnya: penguatan.
+- Hari ketiga: pengulangan.
+- Hari ketujuh: evaluasi retensi.
+
+Jadwal harus dapat menyesuaikan aktivitas dan progres masing-masing murid.
+
+### 6.4. Progress Tracking
+
+Catat:
+- Materi dipelajari.
+- Materi diselesaikan.
+- Jumlah percobaan.
+- Jawaban benar dan salah.
+- Tingkat bantuan.
+- Kompetensi yang dikuasai.
+- Kompetensi yang masih dilatih.
+- Rekomendasi latihan berikutnya.
+
+Tampilkan perkembangan menggunakan bahasa positif.
+
+Hindari grafik yang membuat murid merasa tertinggal dari orang lain.
+
+---
+
+# 07. CORE APPLICATION FEATURES
+
+Implementasikan fitur berikut.
+
+## 7.1. Onboarding
+
+Buat proses awal yang sederhana.
+
+- Sambutan.
+- Penjelasan aplikasi.
+- Pemilihan mode usia.
+- Pembuatan profil menggunakan nama panggilan opsional.
+- Pilihan domain belajar.
+- Pengaturan suara.
+- Pengaturan ukuran teks.
+- Asesmen awal.
+
+Jangan mewajibkan alamat email, nomor telepon, nama lengkap, atau tanggal lahir lengkap untuk menggunakan aplikasi inti.
+
+## 7.2. Learner Dashboard
+
+Tampilkan:
+
+- Sapaan personal.
+- Avatar yang dapat dipilih.
+- Perkembangan belajar.
+- Materi terakhir.
+- Rekomendasi aktivitas.
+- Tombol lanjutkan belajar.
+- Pencapaian pribadi.
+- Durasi aktivitas secara informatif, bukan target yang menekan.
+
+## 7.3. Learning Journey
+
+Tampilkan peta perjalanan belajar yang visual dan mudah dipahami.
+
+Gunakan tahapan:
+- Belum dimulai.
+- Sedang dipelajari.
+- Perlu latihan.
+- Mulai dikuasai.
+- Sudah dikuasai.
+
+Materi lanjutan dapat terbuka berdasarkan prasyarat kompetensi.
+
+## 7.4. Interactive Learning Studio
+
+Bangun aktivitas interaktif berikut:
+
+- Tap to Select.
+- Drag and Drop.
+- Match the Pair.
+- Arrange the Letters.
+- Build the Word.
+- Complete the Sentence.
+- Trace the Letter.
+- Listen and Choose.
+- Count the Objects.
+- Number Matching.
+- Number Line.
+- Sort and Group.
+- Addition and Subtraction.
+- Everyday Math Challenge.
+
+Setiap aktivitas wajib memiliki:
+- Instruksi.
+- Tujuan pembelajaran.
+- Area interaksi.
+- Respons sistem.
+- Petunjuk.
+- Umpan balik.
+- Tombol lanjut.
+- Tombol ulangi.
+
+Sediakan alternatif selain drag-and-drop, misalnya pilih objek lalu pilih tempat tujuan, agar tetap dapat diakses melalui keyboard dan teknologi bantu.
+
+## 7.5. Audio Learning
+
+Buat fitur:
+
+- Dengarkan instruksi.
+- Dengarkan pelafalan huruf.
+- Dengarkan bunyi suku kata.
+- Dengarkan kata.
+- Dengarkan kalimat.
+- Dengarkan soal.
+
+Gunakan aset audio lokal apabila tersedia. Browser Text-to-Speech dengan bahasa Indonesia dapat digunakan sebagai opsi tambahan jika didukung perangkat.
+
+Sediakan instruksi tekstual sebagai alternatif.
+
+Audio tidak boleh menjadi satu-satunya sumber informasi.
+
+## 7.6. Parent & Teacher Dashboard
+
+Buat area khusus pendamping yang memiliki:
+
+- Daftar profil murid lokal.
+- Ringkasan perkembangan.
+- Kompetensi yang sudah dikuasai.
+- Kompetensi yang perlu diperkuat.
+- Riwayat aktivitas.
+- Rekomendasi latihan.
+- Catatan pendamping.
+- Pengaturan profil.
+- Ekspor data.
+- Impor cadangan.
+- Hapus profil.
+
+Area ini harus dibedakan dari antarmuka murid dan memiliki parent gate.
+
+Parent gate lokal hanya merupakan pembatas akses penggunaan biasa, bukan jaminan keamanan terhadap pengguna yang memiliki akses teknis ke perangkat.
+
+## 7.7. Learning Report
+
+Buat laporan yang mudah dibaca oleh orang tua dan guru.
+
+Format:
+
+- Profil pembelajaran menggunakan identitas minimal.
+- Perkembangan membaca.
+- Perkembangan menulis.
+- Perkembangan berhitung.
+- Kompetensi yang telah dikuasai.
+- Kompetensi yang sedang dilatih.
+- Rekomendasi aktivitas.
+- Catatan pendamping.
+
+Sediakan format cetak dan ekspor yang praktis, tanpa membagikan data secara otomatis.
+
+---
+
+# 08. CONTENT ENGINEERING
+
+Jangan membuat aplikasi yang hanya berisi template materi.
+
+Buat pustaka konten awal yang benar-benar dapat digunakan.
+
+Target minimum MVP:
+
+- 6 unit membaca.
+- 5 unit menulis.
+- 7 unit berhitung.
+- Minimal 3 variasi latihan untuk setiap unit.
+- Setiap latihan mempunyai jawaban atau rubrik evaluasi yang jelas.
+- Setiap jawaban salah mempunyai penjelasan atau bantuan yang relevan.
+
+Setiap materi harus memiliki struktur data terstandar:
+
+- ID unik.
+- Domain.
+- Level.
+- Nama materi.
+- Tujuan pembelajaran.
+- Prasyarat.
+- Deskripsi.
+- Instruksi.
+- Jenis interaksi.
+- Tingkat kesulitan.
+- Daftar soal.
+- Kunci jawaban.
+- Petunjuk.
+- Umpan balik.
+- Pembahasan.
+- Aturan penguasaan.
+
+Gunakan struktur JSON atau TypeScript yang konsisten dan mudah diperluas.
+
+Semua konten berbahasa Indonesia yang alami, mudah dipahami, sesuai usia, dan sesuai konteks kehidupan sehari-hari.
+
+Gunakan contoh kontekstual seperti makanan, benda di rumah, permainan, olahraga, transportasi, pasar, lingkungan, dan budaya Nusantara.
+
+Jangan mengambil teks atau gambar berhak cipta secara sembarangan.
+
+Jangan mengarang jawaban atau membuat soal ambigu.
+
+---
+
+# 09. PREMIUM DESIGN SYSTEM
+
+Tujuan desain:
+
+**Premium Educational Technology — Modern, Warm, Minimal, Human-Centered.**
+
+Hindari desain generik seperti dashboard template admin yang hanya mengganti warna.
+
+### 9.1. Visual Direction
+
+Karakter visual:
+
+- Clean.
+- Modern.
+- Minimal.
+- Premium.
+- Ramah pengguna.
+- Memiliki hirarki visual kuat.
+- Memiliki ruang kosong yang cukup.
+- Memiliki kontras yang nyaman.
+- Tidak terlalu ramai.
+- Tidak terasa seperti aplikasi sekolah administratif.
+
+Gunakan sistem visual dengan warna dasar hangat, navy atau charcoal sebagai warna teks utama, teal sebagai aksen interaksi, dan warna sekunder yang dipakai secara terukur.
+
+Buat palet warna terpisah untuk mode Early Learner dan Teen & Older Learner tanpa mengubah identitas merek utama.
+
+Pastikan seluruh kombinasi warna memenuhi standar kontras aksesibilitas.
+
+### 9.2. Layout Architecture
+
+Buat:
+
+- Mobile: single-column, bottom navigation.
+- Tablet: adaptive grid.
+- Desktop: sidebar dan konten utama.
+- Learning activity: immersive focused layout.
+- Parent dashboard: data-oriented interface.
+
+Gunakan satu sistem grid, spacing, typography, radius, shadow, dan elevation yang konsisten.
+
+### 9.3. Full Viewport & Auto Responsive
+
+WAJIB menggunakan layout yang beradaptasi dengan viewport perangkat.
+
+Target:
+- Android smartphone.
+- iPhone.
+- Tablet.
+- Chromebook.
+- Laptop.
+- Desktop.
+- Landscape orientation.
+
+Ketentuan:
+- Gunakan dynamic viewport units seperti 100dvh dengan fallback yang sesuai.
+- Pertimbangkan 100svh.
+- Gunakan viewport-fit=cover.
+- Terapkan safe-area-inset untuk perangkat berponi dan navigasi sistem.
+- Hindari horizontal overflow.
+- Hindari elemen fixed yang menutupi konten.
+- Atur ulang grid sesuai lebar layar.
+- Pastikan keyboard virtual tidak menutupi input.
+- Dukung zoom dan pembesaran teks.
+- Pastikan seluruh konten tetap dapat diakses saat landscape.
+
+Aplikasi tidak boleh memaksa browser masuk fullscreen melalui cara yang melanggar aturan browser. Gunakan mode standalone ketika PWA sudah dipasang; tampilan tetap harus optimal saat dibuka melalui browser biasa.
+
+### 9.4. Premium Motion System
+
+Gunakan animasi modern yang halus dan terukur.
+
+Prioritas:
+- Micro-interactions.
+- Smooth transitions.
+- Subtle spring motion.
+- Soft fade.
+- Scale transitions.
+- Progress animations.
+- Interactive feedback.
+- Motion hierarchy.
+
+Transisi umum sekitar 150–300 ms sebagai titik awal desain.
+
+Hindari:
+- Animasi berlebihan.
+- Gerakan berkedip.
+- Parallax berlebihan.
+- Efek yang menyebabkan distraksi.
+- Animasi tanpa fungsi pembelajaran.
+
+Hormati prefers-reduced-motion.
+
+### 9.5. Component Library
+
+Bangun reusable components:
+
+- AppHeader.
+- BottomNavigation.
+- SidebarNavigation.
+- LearningCard.
+- SkillProgressCard.
+- LessonCard.
+- LearningPath.
+- ActivityCanvas.
+- AnswerOption.
+- FeedbackPanel.
+- AudioButton.
+- ProgressIndicator.
+- ParentDashboardCard.
+- AchievementCard.
+- EmptyState.
+- ErrorState.
+- OfflineIndicator.
+- InstallPWAButton.
+- ConfirmationDialog.
+
+Jangan membuat komponen yang sama berulang kali dengan struktur berbeda.
+
+---
+
+# 10. TECHNICAL ARCHITECTURE
+
+Gunakan struktur aplikasi yang dihasilkan Google AI Studio Build Mode sebagai titik awal.
+
+Preferred architecture:
+
+- React.
+- TypeScript.
+- Component-based architecture.
+- Responsive CSS.
+- Modular content system.
+- IndexedDB untuk penyimpanan pembelajaran.
+- Service Worker untuk offline experience.
+- Web App Manifest untuk instalasi.
+- React Context atau state management sederhana sesuai kebutuhan.
+- Vite PWA plugin jika sesuai dengan build environment, atau implementasi service worker native bila diperlukan.
+
+Jangan mengganti framework yang sudah disiapkan AI Studio tanpa alasan teknis yang kuat.
+
+### 10.1. Local-First Architecture
+
+MVP wajib dapat berjalan tanpa backend berbayar.
+
+Gunakan:
+
+**IndexedDB**
+Untuk menyimpan:
+- Profil lokal.
+- Riwayat belajar.
+- Jawaban latihan.
+- Progress.
+- Pengaturan.
+- Catatan pendamping.
+
+**Local static content**
+Untuk materi dan soal.
+
+**Service Worker**
+Untuk cache app shell dan konten pembelajaran yang dibutuhkan.
+
+**Local JSON backup**
+Untuk ekspor dan impor cadangan.
+
+Gunakan versi skema data dan mekanisme migrasi agar pembaruan aplikasi tidak merusak data sebelumnya.
+
+Jangan menyimpan data sensitif di localStorage jika tidak diperlukan.
+
+Jangan melakukan cloud sync secara otomatis.
+
+### 10.2. Optional Backend
+
+Backend dan sinkronisasi lintas perangkat bukan syarat MVP.
+
+Jika nantinya diperlukan:
+- Buat backend sebagai lapisan opsional.
+- Gunakan autentikasi orang tua atau pendidik, bukan akun anak.
+- Terapkan database rules dan akses berdasarkan kepemilikan data.
+- Jangan mengirim identitas anak ke layanan AI.
+- Gunakan secret hanya di server-side environment.
+- Jangan memasukkan API key ke kode frontend.
+
+Firebase boleh dievaluasi untuk sinkronisasi mendatang, tetapi jangan mengaktifkan Firebase Authentication atau Firestore secara otomatis jika fitur lokal sudah memenuhi kebutuhan MVP.
+
+### 10.3. Suggested Project Structure
+
+Buat struktur modular yang sesuai dengan lingkungan aktual:
+
+src/
+- app/
+- components/
+- pages/
+- layouts/
+- features/
+  - onboarding/
+  - profiles/
+  - reading/
+  - writing/
+  - numeracy/
+  - assessment/
+  - adaptive-learning/
+  - progress/
+  - parent-dashboard/
+  - settings/
+- content/
+  - reading/
+  - writing/
+  - numeracy/
+- hooks/
+- services/
+- storage/
+- models/
+- utils/
+- styles/
+
+public/
+- icons/
+- illustrations/
+- audio/
+- manifest.webmanifest/
+
+Tambahkan dokumentasi:
+- PRD.md
+- ARCHITECTURE.md
+- CONTENT_GUIDE.md
+- PRIVACY.md
+- QA_CHECKLIST.md
+- README.md
+
+Jangan memaksakan struktur direktori ini jika framework yang dibuat AI Studio memiliki struktur berbeda. Pertahankan keterbacaan dan modularitas.
+
+---
+
+# 11. PWA IMPLEMENTATION
+
+PWA bukan fitur tambahan. PWA harus menjadi bagian dari arsitektur awal.
+
+### 11.1. Web App Manifest
+
+Implementasikan manifest lengkap dengan:
+
+- name.
+- short_name.
+- description.
+- id.
+- start_url.
+- scope.
+- display: standalone.
+- theme_color.
+- background_color.
+- icons 192x192.
+- icons 512x512.
+- maskable icons.
+
+Sediakan icon yang benar-benar tersedia dan sesuai ukurannya.
+
+### 11.2. Service Worker
+
+Implementasikan strategi cache yang sesuai:
+
+**Precache:**
+- Application shell.
+- JavaScript dan CSS utama.
+- Halaman offline.
+- Materi pembelajaran inti.
+- Ikon.
+- Ilustrasi penting.
+
+**Runtime cache:**
+- Konten statis yang aman.
+- Materi yang telah diakses.
+
+Jangan memasukkan secret, token, kredensial, maupun respons data pribadi ke cache publik.
+
+### 11.3. Offline Capability
+
+Setelah aplikasi pernah dimuat dan aset inti tercache:
+
+- Dashboard dapat dibuka.
+- Materi dapat diakses.
+- Latihan dapat dikerjakan.
+- Progress tetap tersimpan.
+- Hasil latihan dapat dilihat.
+- Konten dasar dapat dipelajari.
+
+Jika fitur tertentu memerlukan jaringan, tampilkan pemberitahuan yang jelas.
+
+Buat halaman offline khusus, bukan tampilan error browser.
+
+### 11.4. PWA Installation
+
+Buat mekanisme:
+- Tombol install app.
+- Deteksi dukungan instalasi.
+- Instruksi instalasi Android.
+- Instruksi Add to Home Screen pada iOS.
+- Status aplikasi sudah terpasang atau belum jika dapat dideteksi.
+- Informasi offline.
+
+Jangan menampilkan prompt instalasi jika platform tidak mendukungnya.
+
+---
+
+# 12. ACCESSIBILITY & INCLUSIVE EXPERIENCE
+
+Target desain dan pengujian adalah WCAG 2.2 AA sejauh relevan.
+
+Implementasikan:
+
+- Typography yang mudah dibaca.
+- Ukuran huruf yang dapat diperbesar.
+- Line spacing yang nyaman.
+- Kontras memadai.
+- Focus indicator.
+- Keyboard navigation.
+- Semantic HTML.
+- Accessible labels.
+- Alt text.
+- Screen-reader support.
+- Reduced motion.
+- Audio captions atau teks alternatif.
+- Tidak bergantung pada warna sebagai satu-satunya indikator.
+- Alternatif untuk interaksi drag-and-drop.
+- Target sentuh ideal minimal 44–48 CSS pixels.
+- Pesan error yang jelas dan tidak menghakimi.
+
+Sediakan pengaturan:
+- Ukuran teks.
+- Kontras.
+- Suara.
+- Animasi.
+- Mode tampilan sederhana.
+
+Jangan menyebut aplikasi sebagai alat diagnosis atau terapi khusus untuk gangguan belajar.
+
+Aplikasi adalah sarana pembelajaran dan penguatan kemampuan. Bila terdapat kesulitan berkepanjangan, arahkan pendamping untuk berdiskusi dengan pendidik atau tenaga profesional yang relevan.
+
+---
+
+# 13. CHILD PRIVACY & SECURITY BY DESIGN
+
+Karena aplikasi digunakan oleh anak, privasi harus dirancang sejak awal.
+
+Prinsip wajib:
+
+1. Minimalkan pengumpulan data.
+2. Jangan mewajibkan identitas lengkap.
+3. Jangan meminta alamat, lokasi, kontak, atau foto anak.
+4. Jangan merekam suara anak secara otomatis.
+5. Jangan menggunakan kamera atau mikrofon tanpa kebutuhan dan persetujuan eksplisit.
+6. Jangan menyediakan chat publik, komunitas terbuka, atau fitur sosial yang menghubungkan anak dengan orang asing.
+7. Jangan menggunakan iklan.
+8. Jangan membuat pelacakan perilaku komersial.
+9. Jangan mengirim jawaban atau profil anak ke layanan AI eksternal.
+10. Sediakan penghapusan data dan ekspor data.
+11. Jelaskan penyimpanan lokal dan keterbatasannya kepada orang tua.
+12. Sediakan persetujuan pendamping jika pemrosesan data pribadi anak diperlukan.
+
+Rancangan harus mempertimbangkan:
+- UU Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi.
+- PP Nomor 17 Tahun 2025 tentang Tata Kelola Penyelenggaraan Sistem Elektronik dalam Pelindungan Anak.
+- Permenkomdigi Nomor 9 Tahun 2026.
+
+Jangan menganggap penggunaan data lokal otomatis menghapus seluruh kewajiban perlindungan anak. Lakukan penilaian kepatuhan terhadap bentuk layanan dan cara pengelolaan data sebelum publikasi.
+
+---
+
+# 14. PERFORMANCE ENGINEERING
+
+Optimalkan aplikasi untuk perangkat dengan spesifikasi rendah dan koneksi tidak stabil.
+
+Ketentuan:
+
+- Lazy load halaman dan modul yang tidak diperlukan.
+- Hindari dependency berlebihan.
+- Kompresi gambar.
+- Gunakan SVG lokal untuk ikon dan ilustrasi sederhana.
+- Hindari asset remote yang menjadi ketergantungan fitur inti.
+- Minimalkan ukuran JavaScript awal.
+- Hindari layout shift.
+- Optimalkan animasi melalui transform dan opacity.
+- Hindari re-render tidak perlu.
+- Gunakan pagination atau virtualisasi apabila data bertambah banyak.
+
+Target kualitas:
+- Lighthouse Performance: minimal 90 sebagai target awal.
+- Accessibility: minimal 95 sebagai target awal.
+- Best Practices: minimal 90 sebagai target awal.
+- Tidak ada error kritis pada console.
+- Tidak ada horizontal overflow pada viewport yang diuji.
+
+Jangan mengklaim target tercapai sebelum pengujian benar-benar dilakukan.
+
+---
+
+# 15. APPLICATION NAVIGATION
+
+Buat struktur navigasi yang sederhana.
+
+### AREA MURID
+
+1. Beranda.
+2. Membaca.
+3. Menulis.
+4. Berhitung.
+5. Perjalananku.
+6. Pengaturan sederhana.
+
+### AREA ORANG TUA / GURU
+
+1. Dashboard.
+2. Profil Murid.
+3. Asesmen.
+4. Peta Kompetensi.
+5. Laporan Perkembangan.
+6. Rekomendasi Belajar.
+7. Pengaturan.
+8. Cadangan dan Hapus Data.
+
+Jangan tampilkan semua menu secara bersamaan pada layar kecil.
+
+Utamakan aktivitas belajar sebagai fokus utama.
+
+---
+
+# 16. MVP PRIORITIES
+
+Urutan implementasi yang wajib:
+
+**P0 — FUNCTIONAL CORE**
+
+- App shell.
+- Onboarding.
+- Mode usia.
+- Profil lokal.
+- Dashboard murid.
+- Materi membaca.
+- Materi menulis.
+- Materi berhitung.
+- Asesmen awal.
+- Adaptive difficulty.
+- Feedback.
+- Progress tracking.
+- IndexedDB storage.
+
+**P1 — PWA & ACCESSIBILITY**
+
+- Manifest.
+- Service worker.
+- Offline fallback.
+- Offline learning.
+- Install prompt.
+- Responsive layout.
+- Accessibility settings.
+- Audio support.
+- Parent dashboard.
+
+**P2 — EXTENDED FEATURES**
+
+- Laporan perkembangan.
+- Ekspor dan impor.
+- Spaced practice.
+- Learning path yang lebih kaya.
+- Konten tematik.
+- Penyempurnaan visual.
+- Sinkronisasi opsional apabila diperlukan.
+
+Jangan mengorbankan P0 hanya untuk mengejar fitur yang terlihat canggih.
+
+---
+
+# 17. QA & RED-TEAM TESTING
+
+Sebelum menyatakan aplikasi selesai, lakukan pengujian.
+
+### FUNCTIONAL TEST
+
+Periksa:
+- Semua navigasi.
+- Semua tombol.
+- Semua formulir.
+- Semua jenis latihan.
+- Jawaban dan umpan balik.
+- Penyimpanan progres.
+- Pemulihan progres setelah reload.
+- Pembuatan profil.
+- Penghapusan profil.
+- Ekspor dan impor data.
+
+### LEARNING LOGIC TEST
+
+Periksa:
+- Materi prasyarat.
+- Perpindahan level.
+- Penurunan kesulitan ketika murid kesulitan.
+- Peningkatan tantangan setelah penguasaan.
+- Konsistensi hasil asesmen.
+- Tidak ada materi yang terbuka tanpa memenuhi aturan prasyarat.
+- Tidak ada soal dengan kunci jawaban salah.
+
+### PWA TEST
+
+Periksa:
+- Manifest.
+- Ikon.
+- Instalasi.
+- Standalone display.
+- Service worker.
+- Cache.
+- Offline experience.
+- Data tetap tersimpan.
+- Pembaruan versi aplikasi.
+
+### RESPONSIVE TEST
+
+Uji minimal:
+
+- 320 × 568.
+- 360 × 800.
+- 390 × 844.
+- 430 × 932.
+- 768 × 1024.
+- 1366 × 768.
+- Landscape smartphone.
+
+Pastikan:
+- Tidak ada konten terpotong.
+- Tidak ada tombol tertutup.
+- Tidak ada horizontal scrolling yang tidak diperlukan.
+- Tidak ada teks terlalu kecil.
+- Tidak ada interaksi yang sulit disentuh.
+
+### SECURITY & PRIVACY TEST
+
+Periksa:
+- Tidak ada API key di frontend.
+- Tidak ada data anak yang dikirim ke layanan eksternal tanpa kebutuhan dan persetujuan.
+- Tidak ada tracker atau iklan yang tidak diperlukan.
+- Data dapat dihapus.
+- Data ekspor sesuai profil yang dipilih.
+- Cache tidak membocorkan data pribadi.
+
+### BUILD TEST
+
+Jalankan pengujian yang didukung project:
+
+- TypeScript check.
+- Lint.
+- Unit test.
+- Component test.
+- Build production.
+- PWA audit.
+- Lighthouse.
+- Automated accessibility checks.
+
+Perbaiki semua error yang ditemukan sebelum melanjutkan.
+
+---
+
+# 18. PRODUCTION ACCEPTANCE CRITERIA
+
+Aplikasi baru dapat dinyatakan siap MVP apabila:
+
+1. Seluruh fitur inti berfungsi.
+2. Pengguna dapat belajar tanpa membuat akun.
+3. Pengguna dapat memilih jalur belajar.
+4. Asesmen awal bekerja.
+5. Materi mengikuti tahapan kompetensi.
+6. Respons terhadap kesulitan dan keberhasilan bekerja.
+7. Progres tersimpan secara lokal.
+8. Aplikasi dapat digunakan offline setelah aset utama tercache.
+9. Tampilan responsif pada smartphone, tablet, dan desktop.
+10. PWA dapat dipasang melalui browser yang mendukung.
+11. Tampilan kedua kelompok usia sesuai.
+12. Tidak terdapat tombol palsu.
+13. Tidak terdapat materi kosong.
+14. Tidak terdapat kesalahan kunci jawaban yang diketahui.
+15. Tidak terdapat error build yang belum diselesaikan.
+16. Data anak tidak dikumpulkan melebihi kebutuhan.
+17. Seluruh batasan fitur dijelaskan dengan jujur.
+
+---
+
+# 19. AUTONOMOUS IMPLEMENTATION INSTRUCTIONS
+
+Sekarang mulai kerjakan aplikasi.
+
+Lakukan proses secara berurutan:
+
+1. Analisis dan tetapkan PRD.
+2. Tetapkan learning architecture.
+3. Tetapkan struktur data.
+4. Bangun design system.
+5. Implementasikan application shell.
+6. Implementasikan semua halaman inti.
+7. Buat konten pembelajaran yang benar-benar dapat digunakan.
+8. Implementasikan assessment dan adaptive learning.
+9. Implementasikan penyimpanan lokal.
+10. Implementasikan PWA.
+11. Implementasikan mode usia dan aksesibilitas.
+12. Lakukan QA dan red-team testing.
+13. Perbaiki seluruh masalah yang ditemukan.
+14. Verifikasi production build.
+
+Gunakan penilaian profesional untuk menentukan keputusan teknis yang tidak disebutkan secara eksplisit.
+
+Jangan berhenti setelah membuat landing page.
+
+Jangan menghasilkan hanya mockup.
+
+Jangan meninggalkan fitur penting dalam bentuk placeholder.
+
+Jangan meminta konfirmasi untuk keputusan teknis standar yang dapat diselesaikan dengan praktik terbaik.
+
+Apabila terdapat keterbatasan lingkungan AI Studio, pilih implementasi yang paling stabil dan jelaskan batasannya. Jangan berpura-pura fitur sudah berjalan jika belum diuji.
+
+Utamakan aplikasi yang benar-benar berfungsi, bukan sekadar aplikasi yang terlihat mengesankan.
+
+---
+
+# 20. FINAL DELIVERY REPORT
+
+Setelah implementasi, berikan laporan:
+
+**A. Product Overview**
+- Nama aplikasi.
+- Tujuan.
+- Target pengguna.
+- Fitur inti.
+
+**B. Architecture**
+- Framework.
+- Struktur aplikasi.
+- Sistem data.
+- Sistem PWA.
+- Strategi offline.
+
+**C. Implementation Status**
+- Fitur selesai.
+- Fitur diuji.
+- Fitur belum tersedia.
+- Batasan teknis.
+
+**D. QA Results**
+- Build.
+- Responsivitas.
+- Accessibility.
+- PWA.
+- Offline mode.
+- Security checks.
+
+**E. Production Readiness**
+- Cara menjalankan.
+- Cara menguji.
+- Cara memasang di smartphone.
+- Cara deployment.
+- Kebutuhan konfigurasi tambahan.
+- Potensi biaya layanan eksternal.
+
+Berikan status secara faktual:
+- PASSED.
+- NEEDS FIX.
+- NOT IMPLEMENTED.
+- NOT TESTED.
+
+Jangan menyatakan aplikasi production-ready jika masih terdapat pengujian kritis yang belum dilakukan.
+
+# FINAL DIRECTIVE
+
+Bangun RUANGTUMBUH sebagai platform pembelajaran literasi dan numerasi yang inklusif, adaptif, elegan, cepat, aman, offline-first, dan dapat dikembangkan dalam jangka panjang.
+
+**DESIGN QUALITY: PREMIUM.**
+**LEARNING QUALITY: EVIDENCE-INFORMED.**
+**ENGINEERING QUALITY: PRODUCTION-MINDED.**
+**USER EXPERIENCE: HUMAN-CENTERED.**
+**CORE COST: ZERO DEPENDENCY ON PAID AI SERVICES.**
+
+Mulai implementasi sekarang.

@@ -1,0 +1,6 @@
+{
+  "name": "RUANGTUMBUH",
+  "description": "Platform pembelajaran adaptif literasi, menulis, dan berhitung berbasis PWA offline-first dan inklusif untuk anak usia dini serta remaja 9–15 tahun.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

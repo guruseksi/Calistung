@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Sedang Offline — Calistung</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f6f3ff;
+        --surface: #ffffff;
+        --ink: #0f1b3d;
+        --muted: #4b5575;
+        --border: #e4dcff;
+        --accent: #0f1b3d;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        line-height: 1.6;
+      }
+      main {
+        width: 100%;
+        max-width: 440px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 32px;
+      }
+      h1 {
+        margin: 16px 0 8px;
+        font-size: 1.45rem;
+        line-height: 1.25;
+      }
+      p {
+        margin: 0 0 20px;
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+      a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 10px 20px;
+        border-radius: 12px;
+        background: var(--accent);
+        color: #ffffff;
+        font-size: 0.95rem;
+        font-weight: 700;
+        text-decoration: none;
+      }
+      a:hover { background: #1e1b4b; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="/icon.svg" alt="Calistung" width="48" height="48" />
+      <h1>Koneksi internet sedang tidak tersedia</h1>
+      <p>
+        Jangan khawatir. Data belajar tersimpan aman di perangkat ini. Kamu bisa kembali ke beranda
+        untuk melanjutkan latihan tanpa internet.
+      </p>
+      <a href="/">Kembali ke Calistung</a>
+    </main>
+  </body>
+</html>
