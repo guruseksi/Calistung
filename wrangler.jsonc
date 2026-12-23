@@ -4,4 +4,10 @@
   "pages_build_output_dir": "./dist",
   "compatibility_date": "2025-12-01",
   "compatibility_flags": ["nodejs_compat"]
+  "kv_namespaces": [
+  {
+    "binding": "LEADERBOARD_KV",
+    "id": "6b4249c901df4bfd9806816c3c7dd67f"
+  }
+]
 }
