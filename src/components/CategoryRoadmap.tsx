@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, ChevronDown, Play, ShieldCheck, X } from 'lucide-react';
+import { ArrowRight, ChevronDown, Play, ShieldCheck, Sparkles, Trophy, X } from 'lucide-react';
 import {
   ALL_GRADES,
   DOMAIN_LABELS,
@@ -19,6 +19,7 @@ import {
   getUnitStars,
   isRoadmapUnitUnlocked,
 } from '../features/adaptive-learning/roadmap';
+import { findNewlyUnlockedUnits } from '../features/leaderboard/leaderboard';
 import {
   MAP_WIDTH,
   buildRoadFlowChevrons,
@@ -26,6 +27,8 @@ import {
   computeRoadLayout,
 } from '../features/adaptive-learning/roadPath';
 import { ArtworkImage, DOMAIN_FALLBACK_BG, ROADMAP_BG } from './ArtworkImage';
+import { ConfettiBurst } from './ConfettiBurst';
+import { LeaderboardSheet } from './LeaderboardSheet';
 import { MagneticButton } from './MotionPrimitives';
 import {
   HudCompassIcon,
@@ -37,6 +40,29 @@ import {
   StarBadgeSvg,
 } from './RoadmapVectors';
 import { playUiSound } from '../services/audio';
+
+function getSeenUnlocksKey(profileId: string, domain: DomainId): string {
+  return `calistung_seen_unlocks::${profileId}::${domain}`;
+}
+
+function readSeenUnlocks(profileId: string, domain: DomainId): string[] | null {
+  try {
+    const raw = window.localStorage.getItem(getSeenUnlocksKey(profileId, domain));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeSeenUnlocks(profileId: string, domain: DomainId, ids: string[]): void {
+  try {
+    window.localStorage.setItem(getSeenUnlocksKey(profileId, domain), JSON.stringify(ids));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
 
 export interface CategoryRoadmapProps {
   domain: DomainId;
@@ -62,6 +88,12 @@ export const CategoryRoadmap: React.FC<CategoryRoadmapProps> = ({
   onOpenAlphabet,
 }) => {
   const [lockedNotice, setLockedNotice] = useState<string | null>(null);
+  const [shakingUnitId, setShakingUnitId] = useState<string | null>(null);
+  const [leaderboardOpen, setLeaderboardOpen] = useState(false);
+  const [celebratingUnitId, setCelebratingUnitId] = useState<string | null>(null);
+  const [unlockConfettiKey, setUnlockConfettiKey] = useState<string | null>(null);
+  const [unlockOrigin, setUnlockOrigin] = useState<{ x: number; y: number }>({ x: 0.5, y: 0.42 });
+  const [surpriseBanner, setSurpriseBanner] = useState<{ unitId: string; level: number; label: string } | null>(null);
   const bgLayerRef = useRef<HTMLDivElement | null>(null);
   const midLayerRef = useRef<HTMLDivElement | null>(null);
   const roadWrapRef = useRef<HTMLDivElement | null>(null);
@@ -229,18 +261,99 @@ export const CategoryRoadmap: React.FC<CategoryRoadmapProps> = ({
 
   useEffect(() => {
     setLockedNotice(null);
-  }, [domain]);
+    setSurpriseBanner(null);
+    setCelebratingUnitId(null);
+    setShakingUnitId(null);
+  }, [domain, profile.id]);
+
+  // Trigger surprise unlock animation + confetti + chime once per newly unlocked node!
+  useEffect(() => {
+    const unlockedIds = units
+      .filter((u) => isRoadmapUnitUnlocked(u, firstUnitId, progressMap, profile))
+      .map((u) => u.id);
+
+    const prevSeen = readSeenUnlocks(profile.id, domain);
+    if (prevSeen === null) {
+      // First time visiting this map: treat Level 1 as already known so mastering Level 1 triggers Level 2 surprise!
+      const baseline = unlockedIds.length > 1 ? [units[0]?.id].filter(Boolean) as string[] : unlockedIds;
+      const fresh = findNewlyUnlockedUnits(baseline, unlockedIds);
+      writeSeenUnlocks(profile.id, domain, unlockedIds);
+      if (fresh.length === 0) return;
+      const newestId = fresh[fresh.length - 1];
+      const newestIdx = units.findIndex((u) => u.id === newestId);
+      if (newestIdx <= 0) return;
+      triggerUnlockSurprise(newestId, newestIdx);
+      return;
+    }
+
+    const newlyUnlocked = findNewlyUnlockedUnits(prevSeen, unlockedIds);
+    if (newlyUnlocked.length === 0) return;
+
+    writeSeenUnlocks(profile.id, domain, unlockedIds);
+    const newestId = newlyUnlocked[newlyUnlocked.length - 1];
+    const newestIdx = units.findIndex((u) => u.id === newestId);
+    if (newestIdx < 0) return;
+    triggerUnlockSurprise(newestId, newestIdx);
+
+    function triggerUnlockSurprise(unitId: string, idx: number) {
+      const unitObj = units[idx];
+      if (!unitObj) return;
+      setCelebratingUnitId(unitId);
+      setSurpriseBanner({
+        unitId,
+        level: idx + 1,
+        label: getRoadmapLabel(unitObj),
+      });
+      playUiSound('unlock');
+
+      // Focus node only if it is outside the comfortable visible viewport so the utility bar stays visible
+      const tScroll = window.setTimeout(() => {
+        const btn = roadWrapRef.current?.querySelector<HTMLButtonElement>(`button[data-unit-id="${unitId}"]`);
+        if (btn) {
+          const initialRect = btn.getBoundingClientRect();
+          const outOfView = initialRect.top < 120 || initialRect.bottom > window.innerHeight - 110;
+          if (outOfView) {
+            btn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+          window.setTimeout(() => {
+            const rect = btn.getBoundingClientRect();
+            const ox = Math.min(0.9, Math.max(0.1, (rect.left + rect.width / 2) / window.innerWidth));
+            const oy = Math.min(0.85, Math.max(0.15, (rect.top + rect.height / 2) / window.innerHeight));
+            setUnlockOrigin({ x: ox, y: oy });
+            setUnlockConfettiKey(`${unitId}_${Date.now()}`);
+          }, outOfView ? 260 : 60);
+        } else {
+          setUnlockOrigin({ x: 0.5, y: 0.42 });
+          setUnlockConfettiKey(`${unitId}_${Date.now()}`);
+        }
+      }, 120);
+
+      const tClear = window.setTimeout(() => {
+        setCelebratingUnitId((cur) => (cur === unitId ? null : cur));
+      }, 2800);
+
+      return () => {
+        window.clearTimeout(tScroll);
+        window.clearTimeout(tClear);
+      };
+    }
+  }, [domain, firstUnitId, profile, progressMap, units]);
 
   const handleNodeTap = (unit: LearningUnit, idx: number, unlocked: boolean) => {
     if (!unlocked) {
       playUiSound('locked');
+      setShakingUnitId(unit.id);
+      window.setTimeout(() => {
+        setShakingUnitId((cur) => (cur === unit.id ? null : cur));
+      }, 420);
       setLockedNotice(
-        `Selesaikan Level ${idx} dulu (≥ ${profile.masteryConfig.minAccuracyPercent}%).`,
+        `Selesaikan Level ${idx} dulu (skor ≥ ${profile.masteryConfig.minAccuracyPercent}%) untuk membuka misi ini!`,
       );
       return;
     }
     playUiSound('start');
     setLockedNotice(null);
+    setSurpriseBanner(null);
     onSelectUnit(unit.id);
   };
 
@@ -251,6 +364,12 @@ export const CategoryRoadmap: React.FC<CategoryRoadmapProps> = ({
       aria-label={`Peta belajar ${DOMAIN_LABELS[domain]}`}
       className={`rt-map-shell rt-map-stage-${domain} w-full grow shrink-0 basis-auto`}
     >
+      <ConfettiBurst
+        triggerKey={unlockConfettiKey}
+        variant="node_unlock"
+        originX={unlockOrigin.x}
+        originY={unlockOrigin.y}
+      />
       {/* Parallax Layer 1: Soft outer-edge modern lilac illustrations */}
       <div
         ref={bgLayerRef}
@@ -303,9 +422,9 @@ export const CategoryRoadmap: React.FC<CategoryRoadmapProps> = ({
       </div>
 
       {/* Foreground centered roadmap column */}
-      <div className="relative z-10 w-full max-w-[540px] mx-auto px-3 sm:px-6 pt-safe pb-28">
-        {/* Compact utility bar (Kelas selector + Pendamping) */}
-        <div className="pt-3 flex items-center justify-between gap-3">
+      <div className="relative z-10 w-full max-w-[580px] mx-auto px-3 sm:px-6 pt-safe pb-32">
+        {/* Clean utility bar (Kelas selector + Peringkat + Pendamping) */}
+        <div className="pt-3 flex items-center justify-between gap-2">
           <div className="relative inline-flex items-center">
             <select
               aria-label="Pilih kelas profil SD"
@@ -314,7 +433,7 @@ export const CategoryRoadmap: React.FC<CategoryRoadmapProps> = ({
                 playUiSound('select');
                 onChangeGrade(Number(e.target.value) as GradeLevel);
               }}
-              className="appearance-none min-h-[38px] pl-3.5 pr-8 rounded-xl bg-white/95 border border-[#CBBCF9] text-xs font-extrabold text-[#0F1B3D] cursor-pointer shadow-[0_2px_8px_rgba(15,27,61,0.06)]"
+              className="appearance-none min-h-[42px] pl-3.5 pr-8 rounded-xl bg-white/95 border border-[#CBBCF9] text-xs sm:text-sm font-extrabold text-[#0F1B3D] cursor-pointer shadow-[0_2px_8px_rgba(15,27,61,0.06)]"
             >
               {ALL_GRADES.map((g) => (
                 <option key={g} value={g}>
@@ -323,50 +442,66 @@ export const CategoryRoadmap: React.FC<CategoryRoadmapProps> = ({
               ))}
             </select>
             <ChevronDown
-              className="pointer-events-none w-3.5 h-3.5 text-[#5B21B6] absolute right-2.5"
+              className="pointer-events-none w-4 h-4 text-[#5B21B6] absolute right-2.5"
               aria-hidden="true"
             />
           </div>
 
-          <MagneticButton
-            type="button"
-            strength={5}
-            onClick={() => {
-              playUiSound('tap');
-              onOpenParent();
-            }}
-            className="inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-xl bg-white/95 border border-[#CBBCF9] text-xs font-bold text-[#0F1B3D] shadow-[0_2px_8px_rgba(15,27,61,0.06)] cursor-pointer"
-          >
-            <ShieldCheck className="w-4 h-4 text-[#6D28D9]" aria-hidden="true" />
-            <span>Pendamping</span>
-          </MagneticButton>
+          <div className="flex items-center gap-2 shrink-0">
+            <MagneticButton
+              type="button"
+              strength={4}
+              data-testid="open-leaderboard-btn"
+              onClick={() => {
+                playUiSound('tap');
+                setLeaderboardOpen(true);
+              }}
+              className="inline-flex items-center gap-1.5 min-h-[42px] px-3 sm:px-3.5 rounded-xl bg-white/95 border border-[#FCD34D] text-xs sm:text-sm font-extrabold text-[#0F1B3D] shadow-[0_2px_8px_rgba(15,27,61,0.06)] cursor-pointer"
+            >
+              <Trophy className="w-4 h-4 text-[#D97706]" aria-hidden="true" />
+              <span>Peringkat</span>
+            </MagneticButton>
+
+            <MagneticButton
+              type="button"
+              strength={5}
+              onClick={() => {
+                playUiSound('tap');
+                onOpenParent();
+              }}
+              className="inline-flex items-center gap-1.5 min-h-[42px] px-3 sm:px-3.5 rounded-xl bg-white/95 border border-[#CBBCF9] text-xs sm:text-sm font-bold text-[#0F1B3D] shadow-[0_2px_8px_rgba(15,27,61,0.06)] cursor-pointer"
+            >
+              <ShieldCheck className="w-4 h-4 text-[#6D28D9]" aria-hidden="true" />
+              <span className="hidden sm:inline">Pendamping</span>
+            </MagneticButton>
+          </div>
         </div>
 
-        {/* HUD stat row */}
-        <div className="mt-4 flex items-center justify-center gap-6 sm:gap-9 text-[#0F1B3D]">
-          <div className="inline-flex items-center gap-1.5" aria-label={`${hud.totalStars} bintang`}>
-            <HudStarIcon className="w-6 h-6" />
-            <span className="font-display font-extrabold text-lg tabular-nums">{hud.totalStars}</span>
+        {/* Clean, bold HUD stat row */}
+        <div className="mt-5 flex items-center justify-center gap-7 sm:gap-11 text-[#0F1B3D]">
+          <div className="inline-flex items-center gap-2" aria-label={`${hud.totalStars} bintang`}>
+            <HudStarIcon className="w-7 h-7" />
+            <span className="font-display font-extrabold text-xl sm:text-2xl tabular-nums">{hud.totalStars}</span>
           </div>
-          <div className="inline-flex items-center gap-1.5" aria-label={`${hud.sessionsCompleted} sesi selesai`}>
-            <HudCompassIcon className="w-6 h-6" />
-            <span className="font-display font-extrabold text-lg tabular-nums">{hud.sessionsCompleted}</span>
+          <div className="inline-flex items-center gap-2" aria-label={`${hud.sessionsCompleted} sesi selesai`}>
+            <HudCompassIcon className="w-7 h-7" />
+            <span className="font-display font-extrabold text-xl sm:text-2xl tabular-nums">{hud.sessionsCompleted}</span>
           </div>
-          <div className="inline-flex items-center gap-1.5" aria-label={`${hud.masteredCount} level dikuasai`}>
-            <HudDiamondIcon className="w-6 h-6" />
-            <span className="font-display font-extrabold text-lg tabular-nums">{hud.masteredCount}</span>
+          <div className="inline-flex items-center gap-2" aria-label={`${hud.masteredCount} level dikuasai`}>
+            <HudDiamondIcon className="w-7 h-7" />
+            <span className="font-display font-extrabold text-xl sm:text-2xl tabular-nums">{hud.masteredCount}</span>
           </div>
         </div>
 
         {/* Title & progress bar */}
         <div className="mt-3 text-center">
-          <h1 className="font-display font-extrabold text-[28px] sm:text-[32px] leading-tight text-[#0F1B3D]">
+          <h1 className="font-display font-extrabold text-[30px] sm:text-[38px] leading-tight text-[#0F1B3D]">
             Peta {DOMAIN_LABELS[domain]}
           </h1>
-          <p className="text-xs sm:text-[13px] font-medium text-[#3F4868] mt-1">
+          <p className="text-sm sm:text-[15px] font-semibold text-[#3F4868] mt-1">
             {masteredCount === units.length
-              ? 'Semua level dikuasai!'
-              : `Selesaikan tiap level (≥ ${profile.masteryConfig.minAccuracyPercent}%)`}
+              ? 'Hebat! Semua misi sudah dikuasai!'
+              : `Buka misi satu per satu · skor ≥ ${profile.masteryConfig.minAccuracyPercent}%`}
           </p>
         </div>
 
@@ -375,10 +510,10 @@ export const CategoryRoadmap: React.FC<CategoryRoadmapProps> = ({
             className="absolute -top-7 z-10 -translate-x-1/2 transition-[left] duration-500 ease-out pointer-events-none"
             style={{ left: `${thumbPercent}%` }}
           >
-            <RidingVehicleSvg domain={domain} className="w-10 h-7 drop-shadow-[0_2px_4px_rgba(15,27,61,0.18)]" />
+            <RidingVehicleSvg domain={domain} className="w-11 h-8 drop-shadow-[0_2px_4px_rgba(15,27,61,0.18)]" />
           </div>
           <div
-            className="relative z-0 w-full h-3.5 rounded-full bg-white/95 border border-[#CBBCF9] overflow-hidden p-[2px]"
+            className="relative z-0 w-full h-4 rounded-full bg-white/95 border border-[#CBBCF9] overflow-hidden p-[2px]"
             role="progressbar"
             aria-valuenow={Math.round(progressRatio * 100)}
             aria-valuemin={0}
@@ -392,7 +527,7 @@ export const CategoryRoadmap: React.FC<CategoryRoadmapProps> = ({
           </div>
         </div>
 
-        <div className="mt-3 flex items-center justify-between text-xs sm:text-sm font-extrabold text-[#0F1B3D]">
+        <div className="mt-3 flex items-center justify-between text-sm sm:text-[15px] font-extrabold text-[#0F1B3D]">
           <span>Dasar → Mahir</span>
           <span className="font-mono tabular-nums text-[#4B5575]">
             <strong className="text-[#0F1B3D]">{masteredCount}</strong>/{units.length}
@@ -448,14 +583,58 @@ export const CategoryRoadmap: React.FC<CategoryRoadmapProps> = ({
           );
         })()}
 
+        {/* Celebratory newly-unlocked mission surprise banner */}
+        {surpriseBanner && (
+          <div
+            role="status"
+            aria-live="polite"
+            data-testid="unlock-surprise-banner"
+            className="mt-4 rounded-2xl bg-gradient-to-r from-[#0F1B3D] via-[#4C1D95] to-[#6D28D9] text-white px-4 py-3.5 flex items-center justify-between gap-3 shadow-[0_14px_30px_rgba(91,33,182,0.34)] rt-fade-in"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Sparkles className="w-5 h-5 text-[#FDE047] shrink-0" aria-hidden="true" />
+              <div className="min-w-0">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#FDE68A]">
+                  Misi baru terbuka!
+                </p>
+                <p className="font-display font-extrabold text-sm sm:text-base leading-snug truncate">
+                  Level {surpriseBanner.level} · {surpriseBanner.label}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  const target = surpriseBanner.unitId;
+                  setSurpriseBanner(null);
+                  playUiSound('start');
+                  onSelectUnit(target);
+                }}
+                className="min-h-[38px] px-3.5 rounded-xl bg-[#FDE047] hover:bg-[#FEF08A] text-[#0F1B3D] font-display font-extrabold text-xs sm:text-sm cursor-pointer"
+              >
+                Main
+              </button>
+              <button
+                type="button"
+                onClick={() => setSurpriseBanner(null)}
+                aria-label="Tutup pemberitahuan misi baru"
+                className="p-1 text-[#DDD0FF] hover:text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* Inline locked-level guidance banner */}
         {lockedNotice && (
           <div
             role="status"
             aria-live="polite"
-            className="mt-3 rounded-2xl bg-[#0F1B3D] text-white px-4 py-3 text-xs sm:text-sm flex items-center justify-between gap-3 shadow-[0_10px_24px_rgba(15,27,61,0.22)] rt-fade-in"
+            className="mt-3 rounded-2xl bg-[#0F1B3D] text-white px-4 py-3 text-sm flex items-center justify-between gap-3 shadow-[0_10px_24px_rgba(15,27,61,0.22)] rt-fade-in"
           >
-            <p className="leading-snug font-medium">{lockedNotice}</p>
+            <p className="leading-snug font-semibold">{lockedNotice}</p>
             <button
               type="button"
               onClick={() => setLockedNotice(null)}
@@ -642,6 +821,8 @@ export const CategoryRoadmap: React.FC<CategoryRoadmapProps> = ({
             const unlocked = isRoadmapUnitUnlocked(unit, firstUnitId, progressMap, profile);
             const isMastered = unitProg?.status === 'mastered';
             const isActive = unlocked && unit.id === activeUnitId;
+            const isCelebrating = celebratingUnitId === unit.id;
+            const isShaking = shakingUnitId === unit.id;
             const stars = getUnitStars(unitProg);
             const label = getRoadmapLabel(unit);
             const stage = getRoadmapStageLabel(index, units.length);
@@ -653,53 +834,89 @@ export const CategoryRoadmap: React.FC<CategoryRoadmapProps> = ({
             return (
               <div
                 key={unit.id}
-                className="absolute -translate-x-1/2 -mt-[38px] flex flex-col items-center text-center w-[132px] sm:w-[140px]"
+                className="absolute -translate-x-1/2 -mt-[41px] sm:-mt-[44px] flex flex-col items-center text-center w-[132px] sm:w-[168px] z-10"
                 style={{ left: `${leftPct}%`, top: `${topPct}%` }}
               >
-                <div className={`relative ${isActive ? 'rt-levitate' : ''}`}>
+                <div
+                  className={`relative ${
+                    isCelebrating
+                      ? 'rt-node-unlock-pop'
+                      : isShaking
+                        ? 'rt-locked-shake'
+                        : isActive
+                          ? 'rt-levitate'
+                          : ''
+                  }`}
+                >
+                  {/* Expanding golden-violet shockwave rings on fresh unlock */}
+                  {isCelebrating && (
+                    <>
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -inset-2 rounded-full border-[4px] border-[#FBBF24] rt-unlock-shockwave"
+                      />
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -inset-4 rounded-full border-[3px] border-[#7C3AED] rt-unlock-shockwave"
+                      />
+                    </>
+                  )}
+
                   <div className={isActive ? 'rt-border-beam-round rounded-full' : ''}>
                     <button
                       type="button"
                       aria-disabled={!unlocked}
                       data-unit-id={unit.id}
                       data-locked={!unlocked ? 'true' : 'false'}
+                      data-unlocked-surprise={isCelebrating ? 'true' : 'false'}
                       aria-label={
                         unlocked
                           ? `Level ${index + 1}: ${label}${isMastered ? ', sudah dikuasai' : isActive ? ', level aktif saat ini' : ''}`
                           : `Level ${index + 1}: ${label}, terkunci`
                       }
                       onClick={() => handleNodeTap(unit, index, unlocked)}
-                      className={`rt-quest-node relative w-[76px] h-[76px] rounded-full inline-flex items-center justify-center cursor-pointer focus-visible:outline-offset-4 ${
+                      className={`rt-quest-node relative w-[82px] h-[82px] sm:w-[88px] sm:h-[88px] rounded-full inline-flex items-center justify-center cursor-pointer focus-visible:outline-offset-4 ${
                         isActive
-                          ? 'bg-gradient-to-br from-[#7C3AED] via-[#5B21B6] to-[#0F1B3D] text-white border-[4px] border-white shadow-[0_14px_28px_rgba(91,33,182,0.34)]'
+                          ? 'bg-gradient-to-br from-[#7C3AED] via-[#5B21B6] to-[#0F1B3D] text-white border-[4px] border-white shadow-[0_14px_30px_rgba(91,33,182,0.38)]'
                           : isMastered
-                            ? 'bg-[#0F1B3D] text-white border-[4px] border-white shadow-[0_10px_22px_rgba(15,27,61,0.22)]'
+                            ? 'bg-[#0F1B3D] text-white border-[4px] border-white shadow-[0_10px_24px_rgba(15,27,61,0.24)]'
                             : unlocked
-                              ? 'bg-[#5B21B6] text-white border-[4px] border-white shadow-[0_10px_22px_rgba(91,33,182,0.24)]'
+                              ? 'bg-[#5B21B6] text-white border-[4px] border-white shadow-[0_10px_24px_rgba(91,33,182,0.26)]'
                               : 'bg-white/95 text-[#646D8A] border-[3px] border-[#D5CCF0] shadow-[0_6px_14px_rgba(15,27,61,0.08)]'
                       }`}
                     >
                       {!unlocked ? (
-                        <PadlockSvg className="w-7 h-7" />
+                        <PadlockSvg className="w-8 h-8" />
                       ) : isActive ? (
-                        <Play className="w-8 h-8 fill-white text-white ml-1" aria-hidden="true" />
+                        <Play className="w-9 h-9 fill-white text-white ml-1" aria-hidden="true" />
                       ) : (
-                        <LessonNodeIcon unitId={unit.id} className="w-7 h-7 text-white" />
+                        <LessonNodeIcon unitId={unit.id} className="w-8 h-8 text-white" />
                       )}
                     </button>
                   </div>
 
+                  {/* Bursting padlock popping away on fresh unlock */}
+                  {isCelebrating && (
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 flex items-center justify-center rt-padlock-burst"
+                    >
+                      <PadlockSvg className="w-9 h-9 drop-shadow-md" />
+                    </span>
+                  )}
+
                   {stars > 0 && (
                     <StarBadgeSvg
                       count={stars as 1 | 2 | 3}
-                      className="w-7 h-7 absolute -top-1.5 -right-1.5 pointer-events-none"
+                      className="w-8 h-8 absolute -top-1.5 -right-1.5 pointer-events-none"
                     />
                   )}
                 </div>
 
-                <div className="mt-2 leading-tight px-1">
+                {/* Larger, cleaner, ultra-readable typography with crisp white halo */}
+                <div className="mt-2 leading-tight px-0.5 [text-shadow:0_1px_10px_rgba(255,255,255,0.98),0_0_16px_rgba(255,255,255,0.94)]">
                   <p
-                    className={`text-[10px] font-mono font-semibold uppercase tracking-wide tabular-nums ${
+                    className={`text-[11px] sm:text-xs font-mono font-extrabold uppercase tracking-wide tabular-nums ${
                       isActive
                         ? 'text-[#5B21B6]'
                         : unlocked
@@ -708,10 +925,10 @@ export const CategoryRoadmap: React.FC<CategoryRoadmapProps> = ({
                     }`}
                   >
                     Level {index + 1}
-                    {showStage ? ` · ${stage}` : ''}
+                    {showStage ? <span className="hidden sm:inline"> · {stage}</span> : ''}
                   </p>
                   <p
-                    className={`font-display font-extrabold text-[13px] mt-0.5 leading-snug ${
+                    className={`font-display font-extrabold text-[13.5px] sm:text-[16px] mt-0.5 leading-snug ${
                       unlocked ? 'text-[#0F1B3D]' : 'text-[#4B5575]'
                     }`}
                   >
@@ -723,6 +940,8 @@ export const CategoryRoadmap: React.FC<CategoryRoadmapProps> = ({
           })}
         </div>
       </div>
+
+      <LeaderboardSheet open={leaderboardOpen} onClose={() => setLeaderboardOpen(false)} />
     </section>
   );
 };

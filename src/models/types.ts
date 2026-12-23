@@ -388,6 +388,32 @@ export interface LearningReportArchive {
   data: Uint8Array;
 }
 
+export interface LeaderboardEntry {
+  /** Keyed strictly by profileId so entries update atomically without duplicates. */
+  id: string;
+  profileId: string;
+  nickname: string;
+  gradeLevel: GradeLevel;
+  gender: Gender;
+  avatarId: string;
+  points: number;
+  level: number;
+  totalStars: number;
+  masteredCount: number;
+  totalUnits: number;
+  avgAccuracy: number;
+  bestAccuracy: number;
+  readingMastered: number;
+  writingMastered: number;
+  numeracyMastered: number;
+  readingAvg: number | null;
+  writingAvg: number | null;
+  numeracyAvg: number | null;
+  sessionsCompleted: number;
+  totalMinutesActive: number;
+  updatedAt: string;
+}
+
 export interface ProfileBackupPayload {
   schemaVersion: number;
   app: 'CALISTUNG' | 'RUANGTUMBUH';
@@ -409,6 +435,7 @@ export type LearnerRoute =
 
 export type ParentRoute =
   | 'dashboard'
+  | 'leaderboard'
   | 'profiles'
   | 'assessment'
   | 'competency'

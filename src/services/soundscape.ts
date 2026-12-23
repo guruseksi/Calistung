@@ -23,6 +23,7 @@ export type UiSoundKind =
   | 'gentle_ok'
   | 'gentle_nudge'
   | 'celebrate'
+  | 'unlock'
   | 'download';
 
 interface AmbientPreferences {
@@ -975,12 +976,40 @@ function dispatchSfx(g: AudioGraph, kind: UiSoundKind): void {
       playMarimbaNote(g, NOTE.D4, { dur: 0.18, gain: 0.058 });
       playMarimbaNote(g, NOTE.C4, { delay: 0.09, dur: 0.22, gain: 0.052 });
       break;
-    case 'celebrate':
-      playMarimbaNote(g, NOTE.F4, { dur: 0.22, gain: 0.075, pan: -0.25 });
-      playMarimbaNote(g, NOTE.A4, { delay: 0.08, dur: 0.24, gain: 0.08, pan: -0.1 });
-      playMarimbaNote(g, NOTE.C5, { delay: 0.16, dur: 0.26, gain: 0.085, pan: 0.08 });
-      playMarimbaNote(g, NOTE.F5, { delay: 0.24, dur: 0.42, gain: 0.095, pan: 0.25 });
+    case 'unlock': {
+      // Sparkling ascending bell chime + soft celebratory pop when a map node unlocks
+      playSoftBrush(g, 2400, 0.08, 0.07);
+      playMarimbaNote(g, NOTE.G4, { delay: 0.0, dur: 0.18, gain: 0.075, pan: -0.2 });
+      playMarimbaNote(g, NOTE.C5, { delay: 0.07, dur: 0.2, gain: 0.08, pan: -0.05 });
+      playMarimbaNote(g, NOTE.E5, { delay: 0.14, dur: 0.24, gain: 0.085, pan: 0.1 });
+      playMarimbaNote(g, NOTE.G5, { delay: 0.22, dur: 0.34, gain: 0.095, pan: 0.22 });
+      playMarimbaNote(g, NOTE.C6, { delay: 0.32, dur: 0.52, gain: 0.07, wave: 'sine', pan: 0.0 });
       break;
+    }
+    case 'celebrate': {
+      // Festive layered victory fanfare + soft confetti cannon pops + shimmering bell sparkles
+      playSoftBrush(g, 1900, 0.09, 0.085);
+      playMarimbaNote(g, NOTE.C4, { delay: 0.0, dur: 0.22, gain: 0.075, pan: -0.3 });
+      playMarimbaNote(g, NOTE.F4, { delay: 0.06, dur: 0.24, gain: 0.082, pan: -0.22 });
+      playMarimbaNote(g, NOTE.A4, { delay: 0.13, dur: 0.26, gain: 0.088, pan: -0.08 });
+      playMarimbaNote(g, NOTE.C5, { delay: 0.2, dur: 0.28, gain: 0.092, pan: 0.08 });
+      playMarimbaNote(g, NOTE.F5, { delay: 0.28, dur: 0.56, gain: 0.105, pan: 0.2 });
+      playMarimbaNote(g, NOTE.A4, { delay: 0.28, dur: 0.48, gain: 0.065, pan: -0.2 });
+      // Twinkling celebratory crest after second soft confetti pop
+      window.setTimeout(() => {
+        if (!graph || graph.ctx.state !== 'running') return;
+        playSoftBrush(graph, 2600, 0.08, 0.07);
+        playMarimbaNote(graph, NOTE.A5, { delay: 0.0, dur: 0.36, gain: 0.062, pan: -0.24 });
+        playMarimbaNote(graph, NOTE.C6, { delay: 0.09, dur: 0.52, gain: 0.072, pan: 0.24 });
+      }, 360);
+      window.setTimeout(() => {
+        if (!graph || graph.ctx.state !== 'running') return;
+        playMarimbaNote(graph, NOTE.F5, { delay: 0.0, dur: 0.32, gain: 0.058, pan: -0.15 });
+        playMarimbaNote(graph, NOTE.A5, { delay: 0.07, dur: 0.42, gain: 0.065, pan: 0.15 });
+        playMarimbaNote(graph, NOTE.C6, { delay: 0.15, dur: 0.65, gain: 0.078, pan: 0.0 });
+      }, 740);
+      break;
+    }
     case 'download':
       playMarimbaNote(g, NOTE.C5, { dur: 0.14, gain: 0.068 });
       playMarimbaNote(g, NOTE.F5, { delay: 0.07, dur: 0.24, gain: 0.078 });

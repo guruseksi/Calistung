@@ -117,8 +117,10 @@ export const RidingVehicleSvg: React.FC<{ domain: DomainId; className?: string }
 export const StarBadgeSvg: React.FC<{ count: 1 | 2 | 3; className?: string }> = ({
   count,
   className = 'w-8 h-8',
-}) => (
-  <span className={`relative inline-flex items-center justify-center ${className}`} aria-hidden="true">
+}) => {
+  const hasPos = /\b(absolute|fixed|sticky)\b/.test(className);
+  return (
+    <span className={`${hasPos ? '' : 'relative '}inline-flex items-center justify-center ${className}`} aria-hidden="true">
     <svg viewBox="0 0 32 32" className="w-full h-full drop-shadow-[0_2px_4px_rgba(15,27,61,0.22)]">
       <path
         d="M16 2.6 L20 10.6 L28.8 11.9 C29.8 12 30.2 13.2 29.4 13.9 L23.1 20.1 L24.6 28.8 C24.8 29.8 23.8 30.5 22.9 30 L16 26.4 L9.1 30 C8.2 30.5 7.2 29.8 7.4 28.8 L8.9 20.1 L2.6 13.9 C1.8 13.2 2.2 12 3.2 11.9 L12 10.6 Z"
@@ -128,11 +130,12 @@ export const StarBadgeSvg: React.FC<{ count: 1 | 2 | 3; className?: string }> = 
         strokeLinejoin="round"
       />
     </svg>
-    <span className="absolute inset-0 flex items-center justify-center pt-[2px] text-[12px] font-display font-extrabold text-[#0F1B3D] leading-none tabular-nums">
-      {count}
+      <span className="absolute inset-0 flex items-center justify-center pt-[2px] text-[12px] font-display font-extrabold text-[#0F1B3D] leading-none tabular-nums">
+        {count}
+      </span>
     </span>
-  </span>
-);
+  );
+};
 
 /** Crisp lilac-navy padlock for locked roadmap levels. */
 export const PadlockSvg: React.FC<{ className?: string }> = ({ className = 'w-7 h-7' }) => (

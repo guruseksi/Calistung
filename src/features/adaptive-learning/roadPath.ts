@@ -3,10 +3,10 @@ import { buildRoadmapRows } from './roadmap';
 
 export const MAP_WIDTH = 440;
 export const TOP_OFFSET = 64;
-export const ROW_SPACING = 156;
-export const BOTTOM_PAD = 128;
-export const LEFT_X = 128;
-export const RIGHT_X = 312;
+export const ROW_SPACING = 178;
+export const BOTTOM_PAD = 132;
+export const LEFT_X = 118;
+export const RIGHT_X = 322;
 export const CENTER_X = 220;
 
 export type NodeSlot = 'left' | 'right' | 'center';

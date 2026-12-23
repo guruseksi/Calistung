@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, CalendarClock, Check, CheckCircle2, ShieldCheck, Volume2 } from 'lucide-react';
+import { ArrowRight, CalendarClock, Check, CheckCircle2, ShieldCheck, Trophy, Volume2 } from 'lucide-react';
 import {
   ALL_GRADES,
   DOMAIN_DESCRIPTIONS,
@@ -20,6 +20,7 @@ import { CalistungScene3D } from '../components/CalistungScene3D';
 import { LearningCard } from '../components/Cards';
 import { CategoryRoadmap } from '../components/CategoryRoadmap';
 import { AudioButton, InstallPWAButton, ProgressIndicator } from '../components/CommonUI';
+import { LeaderboardSheet } from '../components/LeaderboardSheet';
 import { MagneticButton, TiltCard3D } from '../components/MotionPrimitives';
 import { DomainMedallion } from '../components/RoadmapVectors';
 import {
@@ -35,6 +36,7 @@ const ALL_DOMAINS: DomainId[] = ['reading', 'writing', 'numeracy'];
 export const LearnerHomePage: React.FC = () => {
   const { activeProfile, progress, progressMap, attempts, setLearnerRoute, startLesson } = useApp();
   const [focusDomain, setFocusDomain] = useState<DomainId | 'all'>('all');
+  const [leaderboardOpen, setLeaderboardOpen] = useState(false);
   const nowIso = useMemo(() => new Date().toISOString(), []);
 
   if (!activeProfile) return null;
@@ -90,18 +92,32 @@ export const LearnerHomePage: React.FC = () => {
             </div>
           </div>
 
-          <div className="pt-1 flex flex-wrap items-center gap-4">
+          <div className="pt-1 flex flex-wrap items-center gap-2.5">
             <MagneticButton
               type="button"
               strength={6}
               shimmer
               onClick={() => handleOpenDomain(primaryDomain)}
-              className="rt-btn-primary px-6 h-[48px] sm:h-[50px] text-sm sm:text-[15px] inline-flex items-center justify-center gap-2 w-full sm:w-auto"
+              className="rt-btn-primary px-6 h-[48px] sm:h-[50px] text-sm sm:text-[15px] inline-flex items-center justify-center gap-2 flex-1 sm:flex-none"
             >
               <span>
                 Buka {DOMAIN_LABELS[primaryDomain]} · Level {primarySummary.nextLevel}
               </span>
               <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+            </MagneticButton>
+
+            <MagneticButton
+              type="button"
+              strength={4}
+              data-testid="home-leaderboard-btn"
+              onClick={() => {
+                playUiSound('tap');
+                setLeaderboardOpen(true);
+              }}
+              className="rt-btn-secondary px-4 h-[48px] sm:h-[50px] text-sm font-extrabold inline-flex items-center justify-center gap-2 border-[#FCD34D] bg-white shrink-0"
+            >
+              <Trophy className="w-4 h-4 text-[#D97706] shrink-0" aria-hidden="true" />
+              <span>Peringkat</span>
             </MagneticButton>
           </div>
         </div>
@@ -210,6 +226,8 @@ export const LearnerHomePage: React.FC = () => {
           <p className="text-xs font-semibold text-[#4B5575]">Menit Belajar</p>
         </div>
       </div>
+
+      <LeaderboardSheet open={leaderboardOpen} onClose={() => setLeaderboardOpen(false)} />
     </div>
   );
 };

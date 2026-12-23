@@ -28,6 +28,7 @@ import { BackToMapButton } from '../components/BackToMapButton';
 import { AudioButton, ErrorState, OfflineIndicator, ProgressIndicator } from '../components/CommonUI';
 import { InteractiveActivityRenderer } from '../components/InteractiveActivities';
 import { TrophyIllustration } from '../components/ArtworkImage';
+import { ConfettiBurst } from '../components/ConfettiBurst';
 import { MagneticButton } from '../components/MotionPrimitives';
 import { DomainMedallion, StarBadgeSvg } from '../components/RoadmapVectors';
 import { playUiSound, stopSpeaking } from '../services/audio';
@@ -68,6 +69,7 @@ export const LearningStudioPage: React.FC = () => {
   const [summary, setSummary] = useState<{ attempt: ActivityAttempt; updatedProgress: UnitProgress } | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [celebrationKey, setCelebrationKey] = useState<number>(0);
   const startedAtRef = useRef<string>(new Date().toISOString());
   const mainRef = useRef<HTMLElement | null>(null);
   const handleClearNudge = useCallback(() => setLastWrongOption(null), []);
@@ -219,6 +221,7 @@ export const LearningStudioPage: React.FC = () => {
       });
       setSummary(result);
       playUiSound('celebrate');
+      setCelebrationKey((k) => k + 1);
       setPhase('complete');
     } catch (err) {
       setSaveError(err instanceof Error ? err.message : 'Gagal menyimpan hasil latihan.');
@@ -428,13 +431,26 @@ export const LearningStudioPage: React.FC = () => {
         )}
 
         {phase === 'complete' && summary && (
-          <div className="flex-1 flex flex-col justify-center text-center space-y-5 rt-fade-in">
+          <div className="relative flex-1 flex flex-col justify-center text-center space-y-5 rt-fade-in">
+            <ConfettiBurst triggerKey={celebrationKey} variant="explosion" />
+
             <div className="flex flex-col items-center gap-2">
-              <TrophyIllustration className="w-36 h-36 rt-float-slow" />
+              <button
+                type="button"
+                onClick={() => {
+                  playUiSound('celebrate');
+                  setCelebrationKey((k) => k + 1);
+                }}
+                aria-label="Rayakan lagi piala kemenangan"
+                title="Ketuk untuk merayakan lagi!"
+                className="bg-transparent border-0 p-0 cursor-pointer focus-visible:outline-offset-4 rounded-full"
+              >
+                <TrophyIllustration className="w-44 h-44 sm:w-52 sm:h-52" />
+              </button>
               {earnedStars !== 0 && (
                 <div className="inline-flex items-center gap-1.5">
                   <StarBadgeSvg count={earnedStars} className="w-8 h-8" />
-                  <span className="font-display font-extrabold text-base text-[#5B21B6] tabular-nums">
+                  <span className="font-display font-extrabold text-base sm:text-lg text-[#5B21B6] tabular-nums">
                     +{earnedPoints} poin
                   </span>
                 </div>
@@ -442,22 +458,22 @@ export const LearningStudioPage: React.FC = () => {
             </div>
 
             <div className="space-y-1">
-              <h1 className="font-display font-extrabold text-2xl sm:text-3xl text-ink">
+              <h1 className="font-display font-extrabold text-2xl sm:text-4xl text-ink">
                 {summary.updatedProgress.status === 'mastered' ? 'Hebat, level lulus!' : 'Sesi selesai!'}
               </h1>
-              <p className="text-sm text-ink-muted">{unit.feedbackSummary}</p>
+              <p className="text-sm sm:text-base text-ink-muted">{unit.feedbackSummary}</p>
             </div>
 
             <div className="grid grid-cols-3 gap-3 bg-white border border-[#E4DCFF] rounded-2xl p-4">
               <div>
                 <p className="text-xs text-ink-muted">Tepat</p>
-                <p className="text-xl font-display font-extrabold text-ink tabular-nums">
+                <p className="text-xl sm:text-2xl font-display font-extrabold text-ink tabular-nums">
                   {summary.attempt.correctCount}/{summary.attempt.totalQuestions}
                 </p>
               </div>
               <div>
                 <p className="text-xs text-ink-muted">Skor</p>
-                <p className="text-xl font-display font-extrabold text-ink tabular-nums">
+                <p className="text-xl sm:text-2xl font-display font-extrabold text-ink tabular-nums">
                   {summary.attempt.accuracyPercent}%
                 </p>
               </div>
@@ -473,9 +489,9 @@ export const LearningStudioPage: React.FC = () => {
               </div>
             </div>
 
-            <p className="text-xs sm:text-sm font-medium text-[#4B5575]">
+            <p className="text-sm font-semibold text-[#4B5575]">
               {summary.updatedProgress.status === 'mastered'
-                ? 'Level berikutnya sudah terbuka!'
+                ? 'Kejutan menanti! Level berikutnya sudah terbuka di peta.'
                 : `Capai skor ≥ ${activeProfile.masteryConfig.minAccuracyPercent}% untuk membuka level berikutnya.`}
             </p>
 

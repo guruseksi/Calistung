@@ -1002,6 +1002,178 @@ html[data-motion="reduced"] .rt-tilt-z-3 {
   transform: none;
 }
 
+/* Transparent trophy celebration motion */
+@keyframes rtTrophyPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.42) translateY(18px) rotate(-6deg);
+  }
+  58% {
+    opacity: 1;
+    transform: scale(1.08) translateY(-4px) rotate(2deg);
+  }
+  78% {
+    transform: scale(0.97) translateY(2px) rotate(-1deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0) rotate(0deg);
+  }
+}
+
+@keyframes rtTrophyFloat {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(1.4deg);
+  }
+}
+
+@keyframes rtTrophyShine {
+  0% {
+    transform: translateX(-20px) skewX(-22deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  55% {
+    transform: translateX(210px) skewX(-22deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(210px) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+@keyframes rtTrophyHalo {
+  0%, 100% {
+    transform: scale(0.94);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+}
+
+@keyframes rtSparkleTwinkle {
+  0%, 100% {
+    transform: scale(0.75) rotate(0deg);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.18) rotate(12deg);
+    opacity: 1;
+  }
+}
+
+.rt-trophy-pop {
+  animation: rtTrophyPop 0.72s cubic-bezier(0.22, 1.32, 0.36, 1) both;
+  transform-origin: center bottom;
+}
+
+.rt-trophy-float {
+  animation: rtTrophyFloat 3.4s ease-in-out 0.65s infinite;
+  transform-origin: center center;
+}
+
+.rt-trophy-shine {
+  animation: rtTrophyShine 3.2s ease-in-out 0.5s infinite;
+}
+
+.rt-trophy-halo {
+  animation: rtTrophyHalo 2.6s ease-in-out infinite;
+}
+
+.rt-trophy-sparkle-a {
+  animation: rtSparkleTwinkle 2.1s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.rt-trophy-sparkle-b {
+  animation: rtSparkleTwinkle 2.4s ease-in-out 0.55s infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.rt-trophy-sparkle-c {
+  animation: rtSparkleTwinkle 1.9s ease-in-out 0.9s infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Roadmap node surprise unlock animation */
+@keyframes rtNodeUnlockPop {
+  0% {
+    transform: scale(0.76);
+  }
+  32% {
+    transform: scale(1.24) rotate(-6deg);
+  }
+  55% {
+    transform: scale(0.95) rotate(4deg);
+  }
+  78% {
+    transform: scale(1.06) rotate(-2deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes rtUnlockShockwave {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+}
+
+@keyframes rtPadlockBurst {
+  0% {
+    opacity: 1;
+    transform: scale(1) translateY(0) rotate(0deg);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.2) translateY(-18px) rotate(-18deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.5) translateY(-48px) rotate(26deg);
+  }
+}
+
+@keyframes rtLockedShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px) rotate(-3deg); }
+  45% { transform: translateX(6px) rotate(3deg); }
+  70% { transform: translateX(-3px) rotate(-1deg); }
+}
+
+.rt-node-unlock-pop {
+  animation: rtNodeUnlockPop 0.9s cubic-bezier(0.22, 1.38, 0.36, 1) both;
+}
+
+.rt-unlock-shockwave {
+  animation: rtUnlockShockwave 1.15s cubic-bezier(0.16, 1, 0.3, 1) 2 both;
+}
+
+.rt-padlock-burst {
+  animation: rtPadlockBurst 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.rt-locked-shake {
+  animation: rtLockedShake 0.38s ease-in-out;
+}
+
 /* Print stylesheet for Learning Report & Modul Ajar */
 @media print {
   body {

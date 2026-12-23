@@ -4,6 +4,7 @@ import type {
   AppMeta,
   CompanionNote,
   EducatorModuleDraft,
+  LeaderboardEntry,
   LearnerProfile,
   LearningReportArchive,
   ProfileBackupPayload,
@@ -12,7 +13,7 @@ import type {
 import { isWithinRetentionWindow, splitExpiredByExpiry } from '../features/reporting/learningArchive';
 
 export const DB_NAME = 'calistung_local_db';
-export const DB_VERSION = 2;
+export const DB_VERSION = 3;
 const LEGACY_DB_NAME = 'ruangtumbuh_local_db';
 const MIGRATION_META_KEY = 'migrated_from_legacy_db';
 
@@ -25,6 +26,7 @@ export const STORES = {
   modules: 'modules',
   meta: 'meta',
   reportArchives: 'reportArchives',
+  leaderboard: 'leaderboard',
 } as const;
 
 let dbPromise: Promise<IDBDatabase> | null = null;
@@ -187,6 +189,11 @@ export function openDatabase(): Promise<IDBDatabase> {
           const store = db.createObjectStore(STORES.reportArchives, { keyPath: 'id' });
           store.createIndex('by_profile', 'profileId', { unique: false });
           store.createIndex('by_expiresAt', 'expiresAt', { unique: false });
+        }
+      }
+      if (oldVersion < 3) {
+        if (!db.objectStoreNames.contains(STORES.leaderboard)) {
+          db.createObjectStore(STORES.leaderboard, { keyPath: 'id' });
         }
       }
     };
@@ -386,6 +393,33 @@ export async function deleteReportArchive(id: string): Promise<void> {
   await txDone(tx);
 }
 
+export async function listLeaderboardEntries(): Promise<LeaderboardEntry[]> {
+  const db = await openDatabase();
+  const tx = db.transaction(STORES.leaderboard, 'readonly');
+  return txRequest<LeaderboardEntry[]>(tx.objectStore(STORES.leaderboard).getAll());
+}
+
+export async function saveLeaderboardEntry(entry: LeaderboardEntry): Promise<void> {
+  const db = await openDatabase();
+  const tx = db.transaction(STORES.leaderboard, 'readwrite');
+  tx.objectStore(STORES.leaderboard).put(entry);
+  await txDone(tx);
+}
+
+export async function deleteLeaderboardEntry(id: string): Promise<void> {
+  const db = await openDatabase();
+  const tx = db.transaction(STORES.leaderboard, 'readwrite');
+  tx.objectStore(STORES.leaderboard).delete(id);
+  await txDone(tx);
+}
+
+export async function clearLeaderboardStore(): Promise<void> {
+  const db = await openDatabase();
+  const tx = db.transaction(STORES.leaderboard, 'readwrite');
+  tx.objectStore(STORES.leaderboard).clear();
+  await txDone(tx);
+}
+
 function deleteKeysByIndexValue(store: IDBObjectStore, indexName: string, value: string): Promise<number> {
   return new Promise((resolve, reject) => {
     const index = store.index(indexName);
@@ -460,10 +494,12 @@ export async function deleteProfileCascade(profileId: string): Promise<void> {
       STORES.answers,
       STORES.notes,
       STORES.reportArchives,
+      STORES.leaderboard,
     ],
     'readwrite',
   );
   tx.objectStore(STORES.profiles).delete(profileId);
+  tx.objectStore(STORES.leaderboard).delete(profileId);
   await Promise.all([
     deleteKeysByProfile(tx.objectStore(STORES.progress), profileId),
     deleteKeysByProfile(tx.objectStore(STORES.attempts), profileId),

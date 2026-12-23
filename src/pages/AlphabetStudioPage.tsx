@@ -33,6 +33,7 @@ import { createShuffleSeed } from '../features/adaptive-learning/shuffle';
 import { useApp } from '../app/AppContext';
 import { AnswerOption, FeedbackPanel } from '../components/ActivityPrimitives';
 import { TrophyIllustration } from '../components/ArtworkImage';
+import { ConfettiBurst } from '../components/ConfettiBurst';
 import { BackToMapButton } from '../components/BackToMapButton';
 import { AudioButton, OfflineIndicator, ProgressIndicator } from '../components/CommonUI';
 import {
@@ -96,6 +97,7 @@ export const AlphabetStudioPage: React.FC = () => {
   const [quizSolved, setQuizSolved] = useState<boolean>(false);
   const [quizWrong, setQuizWrong] = useState<string | null>(null);
   const [quizDone, setQuizDone] = useState<boolean>(false);
+  const [celebrationKey, setCelebrationKey] = useState<number>(0);
   const [quizRunKey, setQuizRunKey] = useState<number>(0);
   const [quizSeed, setQuizSeed] = useState<string>(() => createShuffleSeed('alpha'));
 
@@ -425,6 +427,7 @@ export const AlphabetStudioPage: React.FC = () => {
         stageId: activeStage.id,
       })
     );
+    setCelebrationKey((k) => k + 1);
     setQuizDone(true);
   };
 
@@ -1307,10 +1310,21 @@ export const AlphabetStudioPage: React.FC = () => {
           )}
 
           {currentStep === 'quiz' && quizDone && (
-            <section className="max-w-[520px] mx-auto w-full flex-1 flex flex-col items-center justify-center text-center space-y-4 py-4 rt-fade-in">
-              <TrophyIllustration className="w-28 h-28 rt-float-slow" />
+            <section className="relative max-w-[520px] mx-auto w-full flex-1 flex flex-col items-center justify-center text-center space-y-4 py-4 rt-fade-in">
+              <ConfettiBurst triggerKey={celebrationKey} variant="explosion" />
+              <button
+                type="button"
+                onClick={() => {
+                  if (soundEnabled) playUiSound('celebrate');
+                  setCelebrationKey((k) => k + 1);
+                }}
+                aria-label="Rayakan lagi piala kemenangan"
+                className="bg-transparent border-0 p-0 cursor-pointer rounded-full focus-visible:outline-offset-4"
+              >
+                <TrophyIllustration className="w-40 h-40 sm:w-44 sm:h-44" />
+              </button>
               <div className="space-y-1">
-                <p className="text-xs font-display font-extrabold text-[#5B21B6]">
+                <p className="text-xs sm:text-sm font-display font-extrabold text-[#5B21B6]">
                   Tahap {activeStage.order} · {activeStage.title}
                 </p>
                 <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-[#0F1B3D]">

@@ -13,6 +13,7 @@ import {
   type EducatorModuleDraft,
   type Gender,
   type GradeLevel,
+  type LeaderboardEntry,
   type LearnerProfile,
   type LearnerRoute,
   type LearningReportArchive,
@@ -23,7 +24,9 @@ import {
 } from '../models/types';
 import {
   clearAllLocalData,
+  clearLeaderboardStore,
   createId,
+  deleteLeaderboardEntry,
   deleteMeta,
   deleteModuleDraft,
   deleteNote,
@@ -35,6 +38,7 @@ import {
   listAllAttempts,
   listAllProgress,
   listAttemptsForProfile,
+  listLeaderboardEntries,
   listModuleDrafts,
   listNotesForProfile,
   listProfiles,
@@ -42,6 +46,7 @@ import {
   listReportArchivesForProfile,
   pruneExpiredLearningData,
   saveAttemptWithAnswers,
+  saveLeaderboardEntry,
   saveModuleDraft,
   saveNote,
   saveProfile,
@@ -50,6 +55,7 @@ import {
 } from '../storage/db';
 import { ALL_UNITS, getStarterUnlockIdsForGrade, getUnitById } from '../content/index';
 import { evaluateUnitProgress } from '../features/adaptive-learning/engine';
+import { computeLeaderboardEntry } from '../features/leaderboard/leaderboard';
 import {
   bindAudioGestureUnlock,
   setAmbientPreferences,
@@ -71,6 +77,7 @@ import {
 import { evaluateKktp, getFaseForGrade } from '../features/reporting/nationalStandards';
 
 const ACTIVE_PROFILE_META_KEY = 'active_profile_id';
+const LEADERBOARD_CHANNEL_NAME = 'calistung_leaderboard_sync';
 
 export type AppArea = 'onboarding' | 'learner' | 'lesson' | 'alphabet' | 'parent';
 
@@ -116,6 +123,7 @@ interface AppContextValue {
   notes: CompanionNote[];
   reportArchives: LearningReportArchive[];
   moduleDrafts: EducatorModuleDraft[];
+  leaderboard: LeaderboardEntry[];
   parentGateOpen: boolean;
   openParentGate: () => void;
   closeParentGate: () => void;
@@ -140,6 +148,14 @@ interface AppContextValue {
   addNote: (text: string, category: CompanionNote['category']) => Promise<void>;
   removeNote: (noteId: string) => Promise<void>;
   removeProfile: (profileId: string) => Promise<void>;
+  removeLeaderboardEntry: (profileId: string) => Promise<void>;
+  clearAllLeaderboard: () => Promise<void>;
+  refreshLeaderboard: () => Promise<void>;
+  getStudentProgressBundle: (profileId: string) => Promise<{
+    profile: LearnerProfile | null;
+    progress: UnitProgress[];
+    attempts: ActivityAttempt[];
+  }>;
   exportProfile: (profileId: string) => Promise<ProfileBackupPayload>;
   importProfile: (payload: ProfileBackupPayload) => Promise<void>;
   wipeAllData: () => Promise<void>;
@@ -195,6 +211,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [notes, setNotes] = useState<CompanionNote[]>([]);
   const [reportArchives, setReportArchives] = useState<LearningReportArchive[]>([]);
   const [moduleDrafts, setModuleDrafts] = useState<EducatorModuleDraft[]>([]);
+  const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([]);
+  const leaderboardRef = useRef<LeaderboardEntry[]>([]);
+  leaderboardRef.current = leaderboard;
+  const leaderboardChannelRef = useRef<BroadcastChannel | null>(null);
   const [parentGateOpen, setParentGateOpen] = useState(false);
 
   const activeProfile = useMemo(
@@ -295,9 +315,59 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [],
   );
 
+  const broadcastLeaderboard = useCallback(() => {
+    try {
+      leaderboardChannelRef.current?.postMessage({ type: 'refresh', ts: Date.now() });
+    } catch {
+      // Non-fatal in environments without BroadcastChannel
+    }
+  }, []);
+
+  const refreshLeaderboard = useCallback(async () => {
+    try {
+      const rows = await listLeaderboardEntries();
+      setLeaderboard(rows);
+    } catch {
+      // Keep current state
+    }
+  }, []);
+
+  const syncLeaderboardForProfile = useCallback(
+    async (
+      profile: LearnerProfile,
+      prog: UnitProgress[],
+      atts: ActivityAttempt[],
+      nowIso: string = new Date().toISOString(),
+    ) => {
+      try {
+        const previous = leaderboardRef.current.find((e) => e.profileId === profile.id);
+        const entry = computeLeaderboardEntry(profile, prog, atts, ALL_UNITS, nowIso, previous);
+        await saveLeaderboardEntry(entry);
+        setLeaderboard((prev) => {
+          const rest = prev.filter((e) => e.profileId !== entry.profileId);
+          return [...rest, entry];
+        });
+        broadcastLeaderboard();
+      } catch {
+        // Non-fatal: keep learning flow smooth
+      }
+    },
+    [broadcastLeaderboard],
+  );
+
   useEffect(() => {
     bindAudioGestureUnlock();
-  }, []);
+    if (typeof BroadcastChannel === 'undefined') return;
+    const ch = new BroadcastChannel(LEADERBOARD_CHANNEL_NAME);
+    leaderboardChannelRef.current = ch;
+    ch.onmessage = () => {
+      void refreshLeaderboard();
+    };
+    return () => {
+      leaderboardChannelRef.current = null;
+      ch.close();
+    };
+  }, [refreshLeaderboard]);
 
   useEffect(() => {
     applyDocumentTheme(activeProfile);
@@ -308,13 +378,39 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     (async () => {
       try {
         await pruneExpiredLearningData();
-        const [allProfiles, savedActiveId, drafts] = await Promise.all([
+        const [allProfiles, savedActiveId, drafts, existingBoard] = await Promise.all([
           listProfiles(),
           getMeta(ACTIVE_PROFILE_META_KEY),
           listModuleDrafts(),
+          listLeaderboardEntries(),
         ]);
         if (cancelled) return;
         setModuleDrafts(drafts);
+
+        // Backfill missing leaderboard snapshots for pre-existing profiles so everyone appears immediately.
+        let boardRows = existingBoard;
+        const boardIds = new Set(existingBoard.map((e) => e.profileId));
+        const missing = allProfiles.filter((p) => !boardIds.has(p.id));
+        if (missing.length > 0) {
+          const [allProg, allAtt] = await Promise.all([listAllProgress(), listAllAttempts()]);
+          const now = new Date().toISOString();
+          const newEntries: LeaderboardEntry[] = [];
+          for (const p of missing) {
+            const entry = computeLeaderboardEntry(
+              p,
+              allProg.filter((pr) => pr.profileId === p.id),
+              allAtt.filter((at) => at.profileId === p.id),
+              ALL_UNITS,
+              now,
+            );
+            await saveLeaderboardEntry(entry);
+            newEntries.push(entry);
+          }
+          boardRows = [...existingBoard, ...newEntries];
+        }
+        if (!cancelled) {
+          setLeaderboard(boardRows);
+        }
 
         const params = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
         const autostart = params?.get('autostart') === '1';
@@ -358,6 +454,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           };
           await saveProfile(guest);
           await setMeta(ACTIVE_PROFILE_META_KEY, guest.id);
+          await syncLeaderboardForProfile(guest, [], [], now);
           if (!cancelled) {
             setProfiles([guest]);
             setActiveProfileId(guest.id);
@@ -416,6 +513,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       };
       await saveProfile(profile);
       setProfiles((prev) => [...prev, profile]);
+      await syncLeaderboardForProfile(profile, [], [], now);
       if (activate) {
         setActiveProfileId(profile.id);
         await setMeta(ACTIVE_PROFILE_META_KEY, profile.id);
@@ -423,7 +521,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
       return profile;
     },
-    [loadProfileScopedData],
+    [loadProfileScopedData, syncLeaderboardForProfile],
   );
 
   const selectProfile = useCallback(
@@ -450,17 +548,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         patch.ageMode ?? (patch.gradeLevel ? (patch.gradeLevel <= 3 ? 'early' : 'teen') : activeProfile.ageMode);
       const nextAvatarId =
         patch.avatarId ?? (patch.gender ? patch.gender : activeProfile.avatarId);
-      // Changing grade level updates metadata only; locked levels stay locked until mastered.
-      await persistProfile({
+      const updated: LearnerProfile = {
         ...activeProfile,
         ...patch,
         gender: nextGender,
         gradeLevel: nextGrade,
         ageMode: nextAgeMode,
         avatarId: nextAvatarId,
-      });
+      };
+      // Changing grade level updates metadata only; locked levels stay locked until mastered.
+      await persistProfile(updated);
+      // Keep permanent leaderboard metadata (name, grade, avatar) in sync when edited.
+      if (leaderboardRef.current.some((e) => e.profileId === updated.id)) {
+        await syncLeaderboardForProfile(updated, progress, attempts);
+      }
     },
-    [activeProfile, persistProfile],
+    [activeProfile, persistProfile, syncLeaderboardForProfile, progress, attempts],
   );
 
   const recordAlphabetProgress = useCallback(
@@ -602,6 +705,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setProgress(nextProgress);
       setAttempts(nextAttempts);
       setProfiles((prev) => prev.map((p) => (p.id === updatedProfile.id ? updatedProfile : p)));
+      await syncLeaderboardForProfile(updatedProfile, nextProgress, nextAttempts, nowIso);
 
       try {
         await pruneExpiredLearningData(nowIso);
@@ -612,7 +716,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
       return { attempt, updatedProgress };
     },
-    [activeProfile, progressMap, progress, attempts, notes, buildAndSaveArchive],
+    [activeProfile, progressMap, progress, attempts, notes, buildAndSaveArchive, syncLeaderboardForProfile],
   );
 
   const addNote = useCallback(
@@ -645,6 +749,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       await deleteProfileCascade(profileId);
       const remaining = profiles.filter((p) => p.id !== profileId);
       setProfiles(remaining);
+      setLeaderboard((prev) => prev.filter((e) => e.profileId !== profileId));
+      broadcastLeaderboard();
       if (activeProfileId === profileId) {
         if (remaining.length > 0) {
           const next = remaining[0];
@@ -659,8 +765,32 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         }
       }
     },
-    [profiles, activeProfileId, loadProfileScopedData],
+    [profiles, activeProfileId, loadProfileScopedData, broadcastLeaderboard],
   );
+
+  const removeLeaderboardEntry = useCallback(
+    async (profileId: string) => {
+      await deleteLeaderboardEntry(profileId);
+      setLeaderboard((prev) => prev.filter((e) => e.profileId !== profileId));
+      broadcastLeaderboard();
+    },
+    [broadcastLeaderboard],
+  );
+
+  const clearAllLeaderboard = useCallback(async () => {
+    await clearLeaderboardStore();
+    setLeaderboard([]);
+    broadcastLeaderboard();
+  }, [broadcastLeaderboard]);
+
+  const getStudentProgressBundle = useCallback(async (profileId: string) => {
+    const profile = profilesRef.current.find((p) => p.id === profileId) ?? null;
+    const [prog, atts] = await Promise.all([
+      listProgressForProfile(profileId),
+      listAttemptsForProfile(profileId),
+    ]);
+    return { profile, progress: prog, attempts: atts };
+  }, []);
 
   const exportProfile = useCallback(async (profileId: string) => {
     return exportProfileData(profileId);
@@ -674,8 +804,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setActiveProfileId(payload.profile.id);
       await setMeta(ACTIVE_PROFILE_META_KEY, payload.profile.id);
       await loadProfileScopedData(payload.profile.id);
+      await syncLeaderboardForProfile(payload.profile, payload.progress, payload.attempts);
     },
-    [loadProfileScopedData],
+    [loadProfileScopedData, syncLeaderboardForProfile],
   );
 
   const saveCurrentReportArchive = useCallback(async (): Promise<LearningReportArchive> => {
@@ -728,8 +859,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setNotes([]);
     setReportArchives([]);
     setModuleDrafts([]);
+    setLeaderboard([]);
+    broadcastLeaderboard();
     setArea('onboarding');
-  }, []);
+  }, [broadcastLeaderboard]);
 
   const upsertModuleDraft = useCallback(async (draft: EducatorModuleDraft) => {
     await saveModuleDraft(draft);
@@ -784,6 +917,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     notes,
     reportArchives,
     moduleDrafts,
+    leaderboard,
     parentGateOpen,
     openParentGate: () => setParentGateOpen(true),
     closeParentGate: () => setParentGateOpen(false),
@@ -815,6 +949,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     addNote,
     removeNote,
     removeProfile,
+    removeLeaderboardEntry,
+    clearAllLeaderboard,
+    refreshLeaderboard,
+    getStudentProgressBundle,
     exportProfile,
     importProfile,
     wipeAllData,
